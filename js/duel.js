@@ -113,6 +113,7 @@ function duel() {
         li.innerHTML = `<b>Manche ${i + 1} · ${echapper(m.label)}</b> ${echapper(m.texte)}`;
         if (m.gagnant) li.style.setProperty("--couleur", m.gagnant === a ? COULEUR_A : COULEUR_B);
         journal.appendChild(li);
+        son.jouer("coup");
       }, pause * (i + 1)));
     });
 
@@ -136,6 +137,7 @@ function duel() {
           <button class="btn" type="button">Revanche</button>
         </div>`;
       verdict.querySelector("button").addEventListener("click", combattre);
+      son.jouer("victoire");
       trophees.debloquer("duel");
       if (va === vb) trophees.debloquer("mille-jours");
       lancer.disabled = false;

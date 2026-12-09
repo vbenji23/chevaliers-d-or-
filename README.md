@@ -10,17 +10,20 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 - **Fiche détaillée** : clic sur une carte → histoire, origine, techniques, radar de statistiques et rôle dans la Bataille du Sanctuaire. Navigation maison précédente / suivante (flèches du clavier) et **lien partageable** (`index.html#shaka` ouvre directement la fiche).
 - **Les Douze Maisons** : chronologie animée au défilement, avec l'horloge de feu circulaire dont les douze flammes s'éteignent maison après maison (elle reste visible sur le côté sur grand écran).
 - **Duel** : oppose deux Chevaliers d'Or, compare leurs statistiques (radar + jauges) et lance un combat en trois manches. En cas d'égalité… la Guerre des Mille Jours. Lien partageable : `duel.html#camus-milo`.
+- **Carte du Sanctuaire** : la montagne et ses douze temples en SVG, cliquables (ou au clavier), avec le combat de chaque maison ; le bouton « Lancer l'ascension » fait grimper le cosmos des Bronzes jusqu'au palais du Grand Pope.
+- **Question du jour** (accueil) : la même pour tout le monde chaque jour, avec une série de bonnes réponses d'affilée.
 - **Quiz** : 10 questions tirées au hasard parmi plus de 70, mode **classique** ou **contre la montre** (15 s par question), réponses au clavier (touches 1 à 4), récapitulatif des erreurs, avec correction, rang final (d'Apprenti à Grand Pope) et meilleur score enregistré.
 - **Jeu de mémoire** : retrouve les paires de signes, 3 niveaux (4, 6 ou 12 paires), chrono, compteur de coups et record par niveau.
-- **Trophées** : 10 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi et remise à zéro.
+- **Trophées** : 12 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi et remise à zéro.
 - **Quel Chevalier d'Or es-tu ?** : par ta date de naissance ou par un test de personnalité en 6 questions.
-- Ciel étoilé animé (canvas), roue du zodiaque, couleur par élément sur les cartes, bouton « retour en haut », menu burger sur mobile, favicon, page 404 thématique, **site installable et consultable hors ligne** (manifest + service worker), design responsive (mobile) et respect du réglage « réduire les animations ».
+- Ciel étoilé animé (canvas), roue du zodiaque, couleur par élément sur les cartes, bouton « retour en haut », menu burger sur mobile, **effets sonores** synthétisés (Web Audio, désactivés par défaut, bouton 🔇/🔊), favicon, page 404 thématique, **site installable et consultable hors ligne** (manifest + service worker), design responsive (mobile) et respect du réglage « réduire les animations ».
 
 ## 🗂️ Structure
 
 ```
 ├── index.html          # Accueil + grille des chevaliers
 ├── chronologie.html    # Bataille des Douze Maisons
+├── sanctuaire.html     # Carte interactive du Sanctuaire
 ├── quiz.html           # Quiz
 ├── memoire.html        # Jeu de mémoire
 ├── duel.html           # Duel entre deux Chevaliers d'Or
@@ -36,6 +39,7 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 ├── js/main.js          # Étoiles, menu, trophées, radar, fiches, chronologie
 ├── js/activites.js     # Quiz, mémoire, test de personnalité
 ├── js/duel.js          # Comparaison et combat
+├── js/sanctuaire.js    # Carte SVG et ascension
 ├── server.js           # Serveur Express (optionnel)
 └── package.json
 ```
@@ -57,7 +61,7 @@ Dans **Settings → Pages**, choisis la branche `main` et le dossier `/ (root)`.
 
 ## 🛠️ Technologies
 
-HTML5, CSS3 (Grid, variables, animations), JavaScript vanilla (IntersectionObserver, `<dialog>`, Canvas, SVG, localStorage, Service Worker), Node.js / Express.
+HTML5, CSS3 (Grid, variables, animations), JavaScript vanilla (IntersectionObserver, `<dialog>`, Canvas, SVG, Web Audio, localStorage, Service Worker), Node.js / Express.
 
 > Les statistiques du radar et du duel sont des estimations de fan : la série ne donne aucun chiffre officiel.
 

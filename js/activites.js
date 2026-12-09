@@ -171,6 +171,7 @@ function quiz() {
       if (b.textContent === q.bonne) b.classList.add("choix--bon");
     });
     const juste = choix === q.bonne;
+    son.jouer(juste ? "bon" : "faux");
     if (juste) score++;
     else {
       if (bouton) bouton.classList.add("choix--faux");
@@ -208,6 +209,7 @@ function quiz() {
       [0, "Apprenti", "Retourne t'entraîner sur l'île d'Andromède !"],
     ];
     const [, titre, phrase] = rangs.find(([min]) => score >= min);
+    son.jouer(score >= 6 ? "victoire" : "clic");
     const recap = erreurs.length
       ? `<details class="recap">
           <summary>Revoir mes ${erreurs.length} erreur${erreurs.length > 1 ? "s" : ""}</summary>
@@ -303,6 +305,7 @@ function memoire() {
     if (!chrono) chrono = setInterval(() => { secondes++; majStats(); }, 1000);
 
     carte.classList.add("retournee");
+    son.jouer("retourne");
     carte.setAttribute("aria-label", `${c.nom}, ${c.signe}`);
     retournees.push(carte);
     if (retournees.length < 2) return;
@@ -314,6 +317,7 @@ function memoire() {
       b.classList.add("trouvee");
       retournees = [];
       trouvees++;
+      son.jouer("paire");
       elMessage.textContent = `Paire trouvée : ${c.nom} ${c.de} ${c.signe} !`;
       if (trouvees === nbPaires) victoire();
     } else {
@@ -338,6 +342,7 @@ function memoire() {
     if (nouveau) stock.ecrire(cle, { coups, secondes });
     majStats();
     elMessage.textContent = `Victoire en ${coups} coups et ${secondes}s !` + (nouveau ? " ★ Nouveau record !" : "");
+    son.jouer("victoire");
     if (nbPaires === 12 && typeof trophees !== "undefined") trophees.debloquer("memoire-or");
   }
 
@@ -496,7 +501,87 @@ function quelChevalier() {
   demarrer();
 }
 
+
+// ---------------------------------------------------------------
+//  4. QUESTION DU JOUR (accueil) : la même pour tout le monde chaque jour
+// ---------------------------------------------------------------
+// Générateur pseudo-aléatoire reproductible (mulberry32)
+function aleaFixe(graine) {
+  return () => {
+    graine |= 0; graine = (graine + 0x6d2b79f5) | 0;
+    let t = Math.imul(graine ^ (graine >>> 15), 1 | graine);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function questionDuJour() {
+  const zone = document.getElementById("question-jour");
+  if (!zone) return;
+  const d = new Date();
+  const jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const hier = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  const jourHier = `${hier.getFullYear()}-${String(hier.getMonth() + 1).padStart(2, "0")}-${String(hier.getDate()).padStart(2, "0")}`;
+
+  // On remplace Math.random le temps de tirer la question : même tirage pour tous
+  const vraiHasard = Math.random;
+  Math.random = aleaFixe(Number(jour.replaceAll("-", "")));
+  let q, ordre;
+  try {
+    const toutes = genererQuestions();
+    q = toutes[Math.floor(Math.random() * toutes.length)];
+    ordre = melanger(q.choix);
+  } finally {
+    Math.random = vraiHasard;
+  }
+
+  const etat = stock.lire("question-jour") || { serie: 0 };
+  zone.innerHTML = `
+    <p class="hero__sur-titre">Question du jour · ${d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</p>
+    <h3 class="quiz__question">${echapper(q.question)}</h3>
+    <div class="quiz__choix"></div>
+    <p class="quiz__info" aria-live="polite"></p>
+    <p class="quiz__compteur qdj__serie"></p>`;
+  const boite = zone.querySelector(".quiz__choix");
+  const info = zone.querySelector(".quiz__info");
+  const serie = zone.querySelector(".qdj__serie");
+  const afficherSerie = (n) => {
+    serie.textContent = n > 0 ? `🔥 Série : ${n} jour${n > 1 ? "s" : ""} de bonnes réponses d'affilée` : "Reviens demain pour une nouvelle question !";
+  };
+
+  function corriger(choix, rejouer) {
+    boite.querySelectorAll(".choix").forEach((b) => {
+      b.disabled = true;
+      if (b.textContent === q.bonne) b.classList.add("choix--bon");
+      else if (b.textContent === choix) b.classList.add("choix--faux");
+    });
+    const juste = choix === q.bonne;
+    info.textContent = (juste ? "✔ Bravo ! " : "✘ Raté. ") + q.info;
+    if (!rejouer) {
+      son.jouer(juste ? "bon" : "faux");
+      const continue_ = etat.dernier === jourHier && etat.juste;
+      etat.serie = juste ? (continue_ ? etat.serie + 1 : 1) : 0;
+      Object.assign(etat, { dernier: jour, choix, juste });
+      stock.ecrire("question-jour", etat);
+      if (juste && typeof trophees !== "undefined") trophees.debloquer("question-jour");
+    }
+    afficherSerie(etat.serie);
+  }
+
+  for (const choix of ordre) {
+    const b = document.createElement("button");
+    b.className = "choix";
+    b.type = "button";
+    b.textContent = choix;
+    b.addEventListener("click", () => corriger(choix, false));
+    boite.appendChild(b);
+  }
+  // Déjà répondu aujourd'hui : on affiche directement la correction
+  if (etat.dernier === jour) corriger(etat.choix, true);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  questionDuJour();
   quiz();
   memoire();
   quelChevalier();

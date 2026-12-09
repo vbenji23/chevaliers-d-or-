@@ -816,3 +816,74 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
   .nav--ouvert .nav__liens { display: flex; }
   .nav__liens a { padding: 0.7rem 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 }
+
+/* ============================================================
+   Vague 3 : carte du Sanctuaire, sons, question du jour
+   ============================================================ */
+.centre { text-align: center; }
+.section--serree { padding-top: 0; padding-bottom: 1rem; }
+
+/* Bouton son dans la navigation */
+.nav__son {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-left: auto;
+  order: 3;
+}
+.nav__liens { order: 2; }
+.nav__son[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.35); }
+.nav__son:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+@media (min-width: 721px) { .nav__son { margin-left: 0; } }
+@media (max-width: 720px) {
+  .nav__burger { order: 4; }
+  .nav__liens { order: 5; }
+}
+
+/* Question du jour */
+#question-jour .quiz__choix { margin-bottom: 0.8rem; }
+#question-jour .quiz__info { margin: 0; }
+
+/* Carte du Sanctuaire */
+.carte-sanct { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 2rem; align-items: start; }
+.carte-sanct__plan svg { width: 100%; height: auto; display: block; }
+.carte-sanct__info { position: sticky; top: 5rem; text-align: left; margin: 0; }
+.carte-sanct__info h2 { text-align: left; margin: 0 0 0.6rem; }
+.info-temple__titre { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+.info-temple__titre > span { font-size: 3rem; color: var(--gold); line-height: 1; }
+.info-temple__titre h2 { margin: 0 !important; }
+.carte-sanct__info .fiche__tech { justify-content: flex-start; }
+.info-temple__liens { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.info-temple__liens .btn { padding: 0.6rem 1.2rem; }
+#ascension { margin-top: 1.5rem; }
+#ascension:disabled { opacity: 0.5; cursor: wait; }
+@media (max-width: 860px) {
+  .carte-sanct { grid-template-columns: 1fr; }
+  .carte-sanct__info { position: static; }
+  .carte-sanct__plan { max-width: 560px; margin: 0 auto; width: 100%; }
+}
+
+.montagne { fill: rgba(28, 42, 94, 0.55); stroke: rgba(212, 175, 55, 0.15); }
+.montagne--loin { fill: rgba(16, 24, 51, 0.7); }
+.route { fill: none; stroke: rgba(244, 241, 232, 0.18); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 12; }
+.route--parcourue { stroke: var(--gold); stroke-width: 4; stroke-dasharray: none; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.8)); }
+.cosmos { fill: #fff3b0; filter: drop-shadow(0 0 10px #f5d97a) drop-shadow(0 0 20px #d4af37); }
+
+.temple { cursor: pointer; outline: none; }
+.temple__halo { fill: rgba(212, 175, 55, 0); transition: fill 0.3s; }
+.temple__socle, .temple__colonne, .temple__fronton { fill: #1a2448; stroke: var(--gold-dark); stroke-width: 2; transition: fill 0.3s, stroke 0.3s; }
+.temple__nom { fill: var(--fg); font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.temple__garde { fill: var(--muted); font-family: var(--sans); font-size: 15px; }
+.temple:hover .temple__halo, .temple:focus-visible .temple__halo { fill: rgba(212, 175, 55, 0.12); }
+.temple:focus-visible .temple__halo { stroke: var(--gold-light); stroke-width: 2; stroke-dasharray: 4 4; }
+.temple--franchi .temple__socle, .temple--franchi .temple__colonne, .temple--franchi .temple__fronton { fill: var(--gold-dark); stroke: var(--gold-light); }
+.temple--actif .temple__halo { fill: rgba(212, 175, 55, 0.22); }
+.temple--actif .temple__socle, .temple--actif .temple__colonne, .temple--actif .temple__fronton { fill: var(--gold); stroke: var(--gold-light); }
+.temple--actif .temple__nom { fill: var(--gold-light); }
+.temple--palais .temple__nom { font-size: 22px; }
+.temple__fond { fill: #0b1229; }
+.temple--actif .temple__fond, .temple--franchi .temple__fond { fill: #2a2410; }

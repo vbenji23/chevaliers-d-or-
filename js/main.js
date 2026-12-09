@@ -62,7 +62,72 @@ const TROPHEES = [
   { id: "duel", icone: "⚔", titre: "Choc des cosmos", texte: "Terminer un duel." },
   { id: "mille-jours", icone: "∞", titre: "La Guerre des Mille Jours", texte: "Obtenir une égalité parfaite lors d'un duel." },
   { id: "ton-chevalier", icone: "☉", titre: "Connais-toi toi-même", texte: "Découvrir ton Chevalier d'Or." },
+  { id: "ascension", icone: "▲", titre: "L'ascension", texte: "Gravir les douze maisons sur la carte du Sanctuaire." },
+  { id: "question-jour", icone: "☀", titre: "Fidèle du Sanctuaire", texte: "Bien répondre à la question du jour." },
 ];
+
+// ---------- Effets sonores (synthétisés, désactivés par défaut) ----------
+const son = {
+  ctx: null,
+  actif() { try { return localStorage.getItem("son") === "oui"; } catch { return false; } },
+  basculer() {
+    const nouveau = !this.actif();
+    try { localStorage.setItem("son", nouveau ? "oui" : "non"); } catch { /* ignoré */ }
+    if (nouveau) this.jouer("bon");
+    return nouveau;
+  },
+  // Une note : fréquence (Hz), début (s), durée (s), forme d'onde, volume
+  note(freq, debut, duree, forme = "sine", volume = 0.12) {
+    const t = this.ctx.currentTime + debut;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = forme;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + duree + 0.05);
+  },
+  jouer(nom) {
+    if (!this.actif()) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+    } catch { return; }
+    const n = (...a) => this.note(...a);
+    const sons = {
+      clic: () => n(880, 0, 0.06, "triangle", 0.06),
+      retourne: () => n(520, 0, 0.08, "sine", 0.08),
+      bon: () => { n(660, 0, 0.12); n(990, 0.1, 0.2); },
+      faux: () => { n(220, 0, 0.18, "sawtooth", 0.06); n(165, 0.12, 0.25, "sawtooth", 0.06); },
+      paire: () => { n(784, 0, 0.12); n(1175, 0.08, 0.25); },
+      coup: () => { n(140, 0, 0.15, "square", 0.08); n(90, 0.05, 0.2, "sawtooth", 0.06); },
+      trophee: () => [523, 659, 784, 1047].forEach((f, i) => n(f, i * 0.09, 0.3, "triangle", 0.1)),
+      victoire: () => [392, 523, 659, 784, 1047].forEach((f, i) => n(f, i * 0.11, i === 4 ? 0.6 : 0.2, "triangle", 0.1)),
+    };
+    (sons[nom] || sons.clic)();
+  },
+};
+
+function boutonSon() {
+  const nav = document.querySelector(".nav");
+  if (!nav) return;
+  const b = document.createElement("button");
+  b.className = "nav__son";
+  b.type = "button";
+  const maj = () => {
+    const on = son.actif();
+    b.textContent = on ? "🔊" : "🔇";
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", on ? "Couper les sons" : "Activer les sons");
+    b.title = b.getAttribute("aria-label");
+  };
+  b.addEventListener("click", () => { son.basculer(); maj(); });
+  maj();
+  nav.insertBefore(b, nav.querySelector(".nav__burger") || nav.querySelector(".nav__liens"));
+}
 
 const trophees = {
   lire() {
@@ -78,7 +143,7 @@ const trophees = {
     etat[id] = new Date().toISOString();
     this.ecrire(etat);
     const t = TROPHEES.find((x) => x.id === id);
-    if (t) notifier(`${t.icone}  Trophée débloqué : ${t.titre}`);
+    if (t) { notifier(`${t.icone}  Trophée débloqué : ${t.titre}`); son.jouer("trophee"); }
   },
   // Fiches consultées (pour le trophée des douze maisons)
   voirFiche(id) {
@@ -286,6 +351,7 @@ function grilleChevaliers() {
     history.replaceState(null, "", `#${c.slug}`);
     if (!dialog.open) dialog.showModal();
     trophees.voirFiche(c.id);
+    son.jouer("clic");
     dialog.querySelector(".detail").scrollTop = 0;
   }
 
@@ -395,6 +461,7 @@ function chronologie() {
 document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
   menuMobile();
+  boutonSon();
   boutonHaut();
   pageTrophees();
   serviceWorker();
