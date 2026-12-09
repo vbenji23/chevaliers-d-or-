@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trophées — Chevaliers d'Or</title>
+  <meta name="description" content="Tes trophées et records sur le site des Chevaliers d'Or.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#070b1c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Chevaliers d'Or">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="etoiles" aria-hidden="true"></canvas>
+
+  <nav class="nav">
+    <a class="nav__logo" href="index.html">SANCTUAIRE</a>
+    <div class="nav__liens">
+      <a href="index.html">Les Chevaliers</a>
+      <a href="chronologie.html">Les Douze Maisons</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="memoire.html">Mémoire</a>
+      <a href="duel.html">Duel</a>
+      <a href="ton-chevalier.html">Ton Chevalier</a>
+      <a href="trophees.html" aria-current="page">Trophées</a>
+    </div>
+  </nav>
+
+  <header class="hero hero--court">
+    <div>
+      <p class="hero__sur-titre">Salle des trophées</p>
+      <h1>Tes Trophées</h1>
+      <p class="hero__texte">Explore le Sanctuaire, réussis les épreuves et débloque les dix trophées. Ta progression est gardée dans ce navigateur.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="panneau panneau--large">
+      <p class="trophees__total">Trophées débloqués : <b id="trophees-total">0 / 10</b></p>
+      <div class="trophees__barre"><span></span></div>
+      <ul class="trophees" id="trophees"></ul>
+      <button class="btn btn--discret" id="trophees-reset" type="button">Tout effacer</button>
+    </div>
+  </main>
+
+  <footer>
+    Site de fan non officiel. <em>Les Chevaliers du Zodiaque</em> (Saint Seiya) © Masami Kurumada / Toei Animation.
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

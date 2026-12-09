@@ -50,6 +50,134 @@ function roueZodiaque() {
   });
 }
 
+// ---------- Trophées (toutes les pages) ----------
+const TROPHEES = [
+  { id: "premiere-fiche", icone: "✦", titre: "Premier pas", texte: "Ouvrir la fiche d'un Chevalier d'Or." },
+  { id: "douze-fiches", icone: "♈︎", titre: "Pèlerin des douze maisons", texte: "Ouvrir les fiches des douze Chevaliers d'Or." },
+  { id: "chronologie", icone: "⌛", titre: "Bataille du Sanctuaire", texte: "Suivre la chronologie jusqu'au palais du Grand Pope." },
+  { id: "quiz-fini", icone: "✎", titre: "Apprenti studieux", texte: "Terminer un quiz." },
+  { id: "quiz-parfait", icone: "♛", titre: "Grand Pope", texte: "Obtenir 10 / 10 au quiz." },
+  { id: "quiz-chrono", icone: "⏱", titre: "Vitesse de la lumière", texte: "Obtenir au moins 7 / 10 en mode contre la montre." },
+  { id: "memoire-or", icone: "◆", titre: "Mémoire d'or", texte: "Gagner le jeu de mémoire au niveau Or (12 paires)." },
+  { id: "duel", icone: "⚔", titre: "Choc des cosmos", texte: "Terminer un duel." },
+  { id: "mille-jours", icone: "∞", titre: "La Guerre des Mille Jours", texte: "Obtenir une égalité parfaite lors d'un duel." },
+  { id: "ton-chevalier", icone: "☉", titre: "Connais-toi toi-même", texte: "Découvrir ton Chevalier d'Or." },
+];
+
+const trophees = {
+  lire() {
+    try { return JSON.parse(localStorage.getItem("trophees")) || {}; } catch { return {}; }
+  },
+  ecrire(etat) {
+    try { localStorage.setItem("trophees", JSON.stringify(etat)); } catch { /* stockage refusé */ }
+  },
+  debloque(id) { return Boolean(this.lire()[id]); },
+  debloquer(id) {
+    const etat = this.lire();
+    if (etat[id]) return;
+    etat[id] = new Date().toISOString();
+    this.ecrire(etat);
+    const t = TROPHEES.find((x) => x.id === id);
+    if (t) notifier(`${t.icone}  Trophée débloqué : ${t.titre}`);
+  },
+  // Fiches consultées (pour le trophée des douze maisons)
+  voirFiche(id) {
+    let vues;
+    try { vues = new Set(JSON.parse(localStorage.getItem("fiches-vues")) || []); } catch { vues = new Set(); }
+    vues.add(id);
+    try { localStorage.setItem("fiches-vues", JSON.stringify([...vues])); } catch { /* ignoré */ }
+    this.debloquer("premiere-fiche");
+    if (vues.size >= CHEVALIERS.length) this.debloquer("douze-fiches");
+    return vues.size;
+  },
+  fichesVues() {
+    try { return (JSON.parse(localStorage.getItem("fiches-vues")) || []).length; } catch { return 0; }
+  },
+};
+
+// Petite notification en bas de l'écran
+function notifier(texte) {
+  let zone = document.querySelector(".toasts");
+  if (!zone) {
+    zone = document.createElement("div");
+    zone.className = "toasts";
+    zone.setAttribute("role", "status");
+    zone.setAttribute("aria-live", "polite");
+    // Au-dessus d'une fenêtre <dialog> ouverte si besoin
+    (document.querySelector("dialog[open]") || document.body).appendChild(zone);
+  }
+  const t = document.createElement("a");
+  t.className = "toast";
+  t.href = "trophees.html";
+  t.textContent = texte;
+  zone.appendChild(t);
+  setTimeout(() => t.classList.add("toast--sortie"), 3800);
+  setTimeout(() => { t.remove(); if (!zone.children.length) zone.remove(); }, 4300);
+}
+
+// ---------- Page Trophées ----------
+function pageTrophees() {
+  const grille = document.getElementById("trophees");
+  if (!grille) return;
+  function afficher() {
+    const etat = trophees.lire();
+    const nb = TROPHEES.filter((t) => etat[t.id]).length;
+    document.getElementById("trophees-total").textContent = `${nb} / ${TROPHEES.length}`;
+    document.querySelector(".trophees__barre span").style.width = `${(nb / TROPHEES.length) * 100}%`;
+    grille.innerHTML = TROPHEES.map((t) => {
+      const date = etat[t.id] ? new Date(etat[t.id]).toLocaleDateString("fr-FR") : null;
+      const extra = t.id === "douze-fiches" && !date ? ` (${trophees.fichesVues()} / 12)` : "";
+      return `
+        <li class="trophee${date ? " trophee--ok" : ""}">
+          <span class="trophee__icone" aria-hidden="true">${date ? t.icone : "?"}</span>
+          <h3>${t.titre}</h3>
+          <p>${t.texte}${extra}</p>
+          <small>${date ? `Débloqué le ${date}` : "Verrouillé"}</small>
+        </li>`;
+    }).join("");
+  }
+  document.getElementById("trophees-reset").addEventListener("click", () => {
+    if (!confirm("Effacer tous tes trophées et records ?")) return;
+    try {
+      for (const cle of Object.keys(localStorage)) {
+        if (/^(trophees|fiches-vues|quiz-record|memoire-record-)/.test(cle)) localStorage.removeItem(cle);
+      }
+    } catch { /* ignoré */ }
+    afficher();
+  });
+  afficher();
+}
+
+// ---------- Menu mobile (toutes les pages) ----------
+function menuMobile() {
+  const nav = document.querySelector(".nav");
+  const liens = nav && nav.querySelector(".nav__liens");
+  if (!liens) return;
+  liens.id = "nav-liens";
+  const b = document.createElement("button");
+  b.className = "nav__burger";
+  b.type = "button";
+  b.setAttribute("aria-controls", "nav-liens");
+  b.setAttribute("aria-expanded", "false");
+  b.setAttribute("aria-label", "Ouvrir le menu");
+  b.innerHTML = "<span></span><span></span><span></span>";
+  b.addEventListener("click", () => {
+    const ouvert = nav.classList.toggle("nav--ouvert");
+    b.setAttribute("aria-expanded", ouvert);
+    b.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
+  });
+  nav.insertBefore(b, liens);
+}
+
+// ---------- Site installable / hors ligne ----------
+function serviceWorker() {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    const racine = document.querySelector('link[rel="manifest"]');
+    const url = racine ? new URL("sw.js", racine.href) : "sw.js";
+    navigator.serviceWorker.register(url).catch(() => { /* pas grave */ });
+  }
+}
+
 // ---------- Radar des statistiques (fiche + duel) ----------
 // series : [{ chevalier, couleur }]
 function radarSVG(series, taille = 240) {
@@ -157,6 +285,7 @@ function grilleChevaliers() {
     // Lien partageable : index.html#shaka ouvre directement la fiche
     history.replaceState(null, "", `#${c.slug}`);
     if (!dialog.open) dialog.showModal();
+    trophees.voirFiche(c.id);
     dialog.querySelector(".detail").scrollTop = 0;
   }
 
@@ -225,7 +354,15 @@ function chronologie() {
   // L'horloge des 12 heures s'allume au fil du défilement
   const cadran = document.querySelector(".horloge__cadran");
   const legende = document.querySelector(".horloge p");
-  for (let i = 0; i < 12; i++) cadran.appendChild(document.createElement("span"));
+  // 12 flammes disposées en cercle, une par signe
+  CHEVALIERS.forEach((c, i) => {
+    const f = document.createElement("span");
+    f.style.setProperty("--a", `${i * 30}deg`);
+    f.textContent = symboleTexte(c.symbole);
+    cadran.appendChild(f);
+  });
+  const centre = document.createElement("b");
+  cadran.appendChild(centre);
   const flammes = cadran.querySelectorAll("span");
   let maxVue = -1;
 
@@ -233,6 +370,8 @@ function chronologie() {
     // Une flamme s'éteint à chaque maison franchie
     const restantes = 12 - Math.max(0, Math.min(maxVue, 12));
     flammes.forEach((f, i) => f.classList.toggle("allume", i >= 12 - restantes));
+    centre.textContent = restantes > 0 ? `${restantes} h` : "★";
+    if (restantes === 0) trophees.debloquer("chronologie");
     legende.textContent = restantes > 0
       ? `${restantes} flamme${restantes > 1 ? "s" : ""} encore allumée${restantes > 1 ? "s" : ""} sur l'horloge du Zodiaque`
       : "La dernière flamme s'éteint… mais Athéna est sauvée.";
@@ -255,7 +394,10 @@ function chronologie() {
 
 document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
+  menuMobile();
   boutonHaut();
+  pageTrophees();
+  serviceWorker();
   roueZodiaque();
   grilleChevaliers();
   chronologie();

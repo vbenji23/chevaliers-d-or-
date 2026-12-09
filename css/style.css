@@ -646,3 +646,173 @@ dialog { max-height: 92vh; }
   color: var(--muted);
 }
 #duel-verdict:not(:empty) { margin-top: 1.6rem; }
+
+/* ============================================================
+   Vague 2 : trophées, quiz chrono, horloge de feu, menu mobile
+   ============================================================ */
+.btn--discret { border-color: var(--line); background: transparent; color: var(--muted); }
+.btn--discret:hover { color: var(--fg); }
+button.btn { cursor: pointer; font: inherit; font-weight: 600; }
+
+/* Notifications */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: grid;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: 92vw;
+}
+.toast {
+  padding: 0.8rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(7, 11, 28, 0.95);
+  color: var(--gold-light);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+  animation: toast-entree 0.4s ease-out;
+  transition: opacity 0.4s, transform 0.4s;
+}
+.toast--sortie { opacity: 0; transform: translateY(10px); }
+@keyframes toast-entree { from { opacity: 0; transform: translateY(20px) scale(0.95); } }
+
+/* Page Trophées */
+.trophees__total { margin: 0 0 0.6rem; color: var(--muted); }
+.trophees__total b { color: var(--gold-light); font-size: 1.2rem; }
+.trophees__barre { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-bottom: 1.8rem; }
+.trophees__barre span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); transition: width 0.6s; }
+.trophees { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.9rem; }
+.trophee {
+  padding: 1.2rem 1rem;
+  border-radius: var(--radius);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+}
+.trophee__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 1.4rem;
+}
+.trophee h3 { font-family: var(--serif); font-size: 1.05rem; margin: 0.6rem 0 0.3rem; color: var(--fg); opacity: 0.6; }
+.trophee p { margin: 0 0 0.5rem; font-size: 0.88rem; }
+.trophee small { font-size: 0.75rem; }
+.trophee--ok { border: 1px solid var(--gold); background: linear-gradient(160deg, rgba(212, 175, 55, 0.14), rgba(255, 255, 255, 0.02)); }
+.trophee--ok .trophee__icone { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 18px rgba(212, 175, 55, 0.45); }
+.trophee--ok h3 { opacity: 1; color: var(--gold-light); }
+.trophee--ok small { color: var(--gold); }
+
+/* Quiz : choix du mode, minuteur, récap */
+.quiz__modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.mode {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.6rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.mode:hover, .mode:focus-visible { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 30px rgba(212, 175, 55, 0.2); outline: none; }
+.mode__icone { font-size: 2rem; color: var(--gold); }
+.mode b { font-family: var(--serif); font-size: 1.2rem; }
+.mode small { color: var(--muted); }
+.quiz__minuteur { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 0.6rem; }
+.quiz__minuteur span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #f87171, var(--gold)); }
+.quiz__temps { color: var(--gold-light); font-variant-numeric: tabular-nums; }
+.quiz__temps--urgent { color: #f87171; font-weight: 700; }
+.resultat__boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.recap { margin: 1.2rem auto 0; max-width: 560px; text-align: left; }
+.recap summary { cursor: pointer; color: var(--gold); font-weight: 600; text-align: center; }
+.recap ol { padding-left: 1.2rem; margin: 1rem 0 0; display: grid; gap: 0.8rem; }
+.recap p { margin: 0 0 0.3rem; }
+.recap__faux, .recap__bon { display: inline-block; font-size: 0.85rem; padding: 0.15rem 0.6rem; border-radius: 999px; margin-right: 0.4rem; }
+.recap__faux { border: 1px solid #f87171; color: #fca5a5; text-decoration: line-through; }
+.recap__bon { border: 1px solid #4ade80; color: #86efac; }
+
+/* Horloge de feu circulaire */
+.horloge__cadran {
+  position: relative;
+  display: block;
+  --taille: min(240px, 70vw);
+  width: var(--taille);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.08), transparent 70%);
+}
+.horloge__cadran span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: -1.1rem 0 0 -1.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  transform: rotate(var(--a)) translateY(calc(var(--taille) / -2 + 1.4rem)) rotate(calc(-1 * var(--a)));
+  transition: color 0.4s, background 0.4s, box-shadow 0.4s;
+}
+.horloge__cadran span.allume {
+  color: var(--bg);
+  background: radial-gradient(circle at 50% 70%, #fff3b0, var(--gold) 55%, #e2702b);
+  box-shadow: 0 0 14px rgba(245, 160, 60, 0.8);
+  animation: flamme 1.6s ease-in-out infinite alternate;
+}
+@keyframes flamme { to { box-shadow: 0 0 22px rgba(245, 160, 60, 1); } }
+.horloge__cadran b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  color: var(--gold);
+}
+/* Sur grand écran, l'horloge reste visible pendant le défilement */
+@media (min-width: 1240px) {
+  .horloge { position: fixed; left: 1.5rem; top: 55%; transform: translateY(-50%); width: 190px; z-index: 5; margin: 0; text-align: center; }
+  .horloge__cadran { --taille: 170px; }
+  .horloge__cadran span { width: 1.8rem; height: 1.8rem; margin: -0.9rem 0 0 -0.9rem; font-size: 0.85rem; }
+  .horloge__cadran b { font-size: 1.7rem; }
+}
+
+/* Menu burger (mobile) */
+.nav__burger { display: none; }
+@media (max-width: 720px) {
+  .nav { flex-direction: row; flex-wrap: wrap; }
+  .nav__burger {
+    display: grid;
+    gap: 5px;
+    width: 2.6rem;
+    height: 2.6rem;
+    place-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: transparent;
+    cursor: pointer;
+  }
+  .nav__burger span { display: block; width: 20px; height: 2px; background: var(--gold); transition: transform 0.25s, opacity 0.25s; }
+  .nav--ouvert .nav__burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav--ouvert .nav__burger span:nth-child(2) { opacity: 0; }
+  .nav--ouvert .nav__burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav__liens { display: none; width: 100%; flex-direction: column; gap: 0; padding: 0.4rem 0; }
+  .nav--ouvert .nav__liens { display: flex; }
+  .nav__liens a { padding: 0.7rem 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+}

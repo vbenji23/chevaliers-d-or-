@@ -82,12 +82,39 @@ function quiz() {
   const zone = document.getElementById("quiz");
   if (!zone) return;
   const NB = 10;
-  let questions, index, score;
+  const DUREE = 15; // secondes par question en mode contre la montre
+  let questions, index, score, chrono, erreurs, minuteur, restant;
 
-  function demarrer() {
+  // Écran d'accueil : choix du mode
+  function accueil() {
+    clearInterval(minuteur);
+    const record = stock.lire("quiz-record") || 0;
+    const recordChrono = stock.lire("quiz-record-chrono") || 0;
+    zone.innerHTML = `
+      <h3 class="quiz__question">Choisis ton épreuve</h3>
+      <div class="quiz__modes">
+        <button class="mode" type="button" data-mode="classique">
+          <span class="mode__icone" aria-hidden="true">✦</span>
+          <b>Classique</b>
+          <small>Prends ton temps. Record : ${record} / ${NB}</small>
+        </button>
+        <button class="mode" type="button" data-mode="chrono">
+          <span class="mode__icone" aria-hidden="true">⏱</span>
+          <b>Contre la montre</b>
+          <small>${DUREE} secondes par question. Record : ${recordChrono} / ${NB}</small>
+        </button>
+      </div>`;
+    zone.querySelectorAll(".mode").forEach((b) =>
+      b.addEventListener("click", () => demarrer(b.dataset.mode === "chrono"))
+    );
+  }
+
+  function demarrer(modeChrono) {
+    chrono = modeChrono;
     questions = melanger(genererQuestions()).slice(0, NB);
     index = 0;
     score = 0;
+    erreurs = [];
     afficherQuestion();
   }
 
@@ -95,7 +122,8 @@ function quiz() {
     const q = questions[index];
     zone.innerHTML = `
       <div class="quiz__progression"><span style="width:${(index / NB) * 100}%"></span></div>
-      <p class="quiz__compteur">Question ${index + 1} / ${NB} · Score : ${score}</p>
+      <p class="quiz__compteur">Question ${index + 1} / ${NB} · Score : ${score}${chrono ? ` · <span class="quiz__temps">${DUREE}s</span>` : ""}</p>
+      ${chrono ? `<div class="quiz__minuteur"><span></span></div>` : ""}
       <h3 class="quiz__question">${q.question}</h3>
       <div class="quiz__choix"></div>
       <p class="quiz__info" aria-live="polite"></p>`;
@@ -109,10 +137,34 @@ function quiz() {
       b.addEventListener("click", () => repondre(b, choix));
       boite.appendChild(b);
     }
+    if (chrono) lancerMinuteur();
+  }
+
+  function lancerMinuteur() {
+    clearInterval(minuteur);
+    restant = DUREE;
+    const barre = zone.querySelector(".quiz__minuteur span");
+    const texte = zone.querySelector(".quiz__temps");
+    // La barre se vide en continu grâce à une transition CSS
+    barre.style.transition = "none";
+    barre.style.width = "100%";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      barre.style.transition = `width ${DUREE}s linear`;
+      barre.style.width = "0%";
+    }));
+    minuteur = setInterval(() => {
+      restant--;
+      texte.textContent = `${restant}s`;
+      texte.classList.toggle("quiz__temps--urgent", restant <= 5);
+      if (restant <= 0) repondre(null, null);
+    }, 1000);
   }
 
   function repondre(bouton, choix) {
+    clearInterval(minuteur);
     const q = questions[index];
+    const barre = zone.querySelector(".quiz__minuteur span");
+    if (barre) { barre.style.width = getComputedStyle(barre).width; barre.style.transition = "none"; }
     const boutons = zone.querySelectorAll(".choix");
     boutons.forEach((b) => {
       b.disabled = true;
@@ -120,8 +172,12 @@ function quiz() {
     });
     const juste = choix === q.bonne;
     if (juste) score++;
-    else bouton.classList.add("choix--faux");
-    zone.querySelector(".quiz__info").textContent = (juste ? "✔ Bonne réponse ! " : "✘ Raté. ") + q.info;
+    else {
+      if (bouton) bouton.classList.add("choix--faux");
+      erreurs.push({ question: q.question, bonne: q.bonne, donnee: choix });
+    }
+    const debut = juste ? "✔ Bonne réponse ! " : choix === null ? "⌛ Temps écoulé ! " : "✘ Raté. ";
+    zone.querySelector(".quiz__info").textContent = debut + q.info;
 
     const suivant = document.createElement("button");
     suivant.className = "btn";
@@ -135,8 +191,15 @@ function quiz() {
   }
 
   function resultat() {
-    const record = Math.max(score, stock.lire("quiz-record") || 0);
-    stock.ecrire("quiz-record", record);
+    const cle = chrono ? "quiz-record-chrono" : "quiz-record";
+    const ancien = stock.lire(cle) || 0;
+    const record = Math.max(score, ancien);
+    stock.ecrire(cle, record);
+    if (typeof trophees !== "undefined") {
+      trophees.debloquer("quiz-fini");
+      if (score === NB) trophees.debloquer("quiz-parfait");
+      if (chrono && score >= 7) trophees.debloquer("quiz-chrono");
+    }
     const rangs = [
       [10, "Grand Pope", "Parfait ! Le Sanctuaire t'appartient."],
       [8, "Chevalier d'Or", "Ton cosmos a atteint le septième sens."],
@@ -145,16 +208,31 @@ function quiz() {
       [0, "Apprenti", "Retourne t'entraîner sur l'île d'Andromède !"],
     ];
     const [, titre, phrase] = rangs.find(([min]) => score >= min);
+    const recap = erreurs.length
+      ? `<details class="recap">
+          <summary>Revoir mes ${erreurs.length} erreur${erreurs.length > 1 ? "s" : ""}</summary>
+          <ol>${erreurs.map((e) => `
+            <li><p>${echapper(e.question)}</p>
+              <span class="recap__faux">${e.donnee === null ? "Pas de réponse" : echapper(e.donnee)}</span>
+              <span class="recap__bon">${echapper(e.bonne)}</span></li>`).join("")}
+          </ol>
+        </details>`
+      : "";
     zone.innerHTML = `
       <div class="resultat">
-        <p class="hero__sur-titre">Ton rang</p>
+        <p class="hero__sur-titre">Ton rang${chrono ? " · contre la montre" : ""}</p>
         <h3>${titre}</h3>
         <p class="resultat__score">${score} / ${NB}</p>
         <p>${phrase}</p>
-        <p class="quiz__compteur">Meilleur score : ${record} / ${NB}</p>
-        <button class="btn" type="button">Rejouer</button>
+        <p class="quiz__compteur">Meilleur score : ${record} / ${NB}${score > ancien ? " · ★ Nouveau record !" : ""}</p>
+        ${recap}
+        <div class="resultat__boutons">
+          <button class="btn" type="button" data-action="rejouer">Rejouer</button>
+          <button class="btn btn--discret" type="button" data-action="modes">Changer de mode</button>
+        </div>
       </div>`;
-    zone.querySelector("button").addEventListener("click", demarrer);
+    zone.querySelector('[data-action="rejouer"]').addEventListener("click", () => demarrer(chrono));
+    zone.querySelector('[data-action="modes"]').addEventListener("click", accueil);
   }
 
   // Raccourcis clavier : 1-4 pour répondre, Entrée pour continuer
@@ -164,7 +242,7 @@ function quiz() {
     if (b) b.click();
   });
 
-  demarrer();
+  accueil();
 }
 
 // ---------------------------------------------------------------
@@ -260,6 +338,7 @@ function memoire() {
     if (nouveau) stock.ecrire(cle, { coups, secondes });
     majStats();
     elMessage.textContent = `Victoire en ${coups} coups et ${secondes}s !` + (nouveau ? " ★ Nouveau record !" : "");
+    if (nbPaires === 12 && typeof trophees !== "undefined") trophees.debloquer("memoire-or");
   }
 
   document.getElementById("rejouer").addEventListener("click", demarrer);
@@ -344,6 +423,7 @@ const QUESTIONS_PERSO = [
 ];
 
 function afficherFiche(cible, c, intro) {
+  if (typeof trophees !== "undefined") trophees.debloquer("ton-chevalier");
   cible.innerHTML = `
     <div class="fiche">
       <span class="fiche__symbole" aria-hidden="true">${symboleTexte(c.symbole)}</span>

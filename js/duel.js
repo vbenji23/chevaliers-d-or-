@@ -136,6 +136,8 @@ function duel() {
           <button class="btn" type="button">Revanche</button>
         </div>`;
       verdict.querySelector("button").addEventListener("click", combattre);
+      trophees.debloquer("duel");
+      if (va === vb) trophees.debloquer("mille-jours");
       lancer.disabled = false;
     }, pause * (manches.length + 1)));
   }
