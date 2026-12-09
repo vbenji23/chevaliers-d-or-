@@ -50,6 +50,47 @@ function roueZodiaque() {
   });
 }
 
+// ---------- Radar des statistiques (fiche + duel) ----------
+// series : [{ chevalier, couleur }]
+function radarSVG(series, taille = 240) {
+  const c = taille / 2, r = taille / 2 - 34, n = STATS.length;
+  const point = (i, v) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [c + Math.cos(a) * r * v, c + Math.sin(a) * r * v];
+  };
+  let svg = `<svg class="radar" viewBox="0 0 ${taille} ${taille}" role="img" aria-label="Statistiques : ${
+    series.map((s) => s.chevalier.nom + " " + STATS.map(([k, l]) => `${l} ${s.chevalier.stats[k]}`).join(", ")).join(" ; ")
+  }">`;
+  for (const niveau of [0.25, 0.5, 0.75, 1]) {
+    svg += `<polygon class="radar__grille" points="${STATS.map((_, i) => point(i, niveau).join(",")).join(" ")}"/>`;
+  }
+  STATS.forEach(([, label], i) => {
+    const [x, y] = point(i, 1);
+    const [lx, ly] = point(i, 1.22);
+    svg += `<line class="radar__axe" x1="${c}" y1="${c}" x2="${x}" y2="${y}"/>`;
+    svg += `<text class="radar__label" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${label}</text>`;
+  });
+  for (const { chevalier, couleur } of series) {
+    const pts = STATS.map(([k], i) => point(i, chevalier.stats[k] / 10).join(",")).join(" ");
+    svg += `<polygon class="radar__forme" points="${pts}" style="--couleur:${couleur}"/>`;
+  }
+  return svg + "</svg>";
+}
+
+// ---------- Bouton « retour en haut » (toutes les pages) ----------
+function boutonHaut() {
+  const b = document.createElement("button");
+  b.className = "haut";
+  b.type = "button";
+  b.setAttribute("aria-label", "Revenir en haut de la page");
+  b.textContent = "↑";
+  b.addEventListener("click", () => window.scrollTo({ top: 0 }));
+  document.body.appendChild(b);
+  const maj = () => b.classList.toggle("haut--visible", window.scrollY > 600);
+  window.addEventListener("scroll", maj, { passive: true });
+  maj();
+}
+
 // ---------- Grille des chevaliers + filtres + détail (accueil) ----------
 function grilleChevaliers() {
   const grille = document.getElementById("grille");
@@ -82,17 +123,29 @@ function grilleChevaliers() {
         <h3>${c.nom}</h3>
         <p class="carte__signe">Chevalier d'Or ${c.de} ${c.signe}</p>
         <span class="carte__tech">${c.techniques[0]}</span>`;
+      carte.dataset.element = c.element;
+      carte.setAttribute("aria-label", `${c.nom}, Chevalier d'Or ${c.de} ${c.signe}, maison ${c.maison} : ouvrir la fiche`);
       carte.addEventListener("click", () => ouvrir(c));
       grille.appendChild(carte);
     }
   }
 
+  let actuel = null;
+
   function ouvrir(c) {
+    actuel = c;
     dialog.querySelector(".detail__symbole").textContent = symboleTexte(c.symbole);
     dialog.querySelector("h3").textContent = c.nom;
     dialog.querySelector(".detail__alias").textContent = `${c.alias} — Maison ${c.de} ${c.signe}`;
+    dialog.querySelector(".detail__infos").innerHTML = `
+      <span><b>Maison</b> ${c.maison} / 12</span>
+      <span><b>Élément</b> ${c.element}</span>
+      <span><b>Origine</b> ${echapper(c.origine)}</span>
+      ${c.lien ? `<span><b>Lien</b> ${echapper(c.lien)}</span>` : ""}`;
     dialog.querySelector(".detail__description").textContent = c.description;
     dialog.querySelector(".detail__combat").textContent = c.combat;
+    dialog.querySelector(".detail__radar").innerHTML = radarSVG([{ chevalier: c, couleur: "var(--gold)" }], 220);
+    dialog.querySelector(".detail__duel").href = `duel.html#${c.slug}`;
     const ul = dialog.querySelector("ul");
     ul.innerHTML = "";
     for (const t of c.techniques) {
@@ -101,8 +154,24 @@ function grilleChevaliers() {
       li.textContent = t;
       ul.appendChild(li);
     }
-    dialog.showModal();
+    // Lien partageable : index.html#shaka ouvre directement la fiche
+    history.replaceState(null, "", `#${c.slug}`);
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector(".detail").scrollTop = 0;
   }
+
+  // Maison précédente / suivante (boucle sur les 12)
+  function voisin(pas) {
+    const i = CHEVALIERS.indexOf(actuel);
+    ouvrir(CHEVALIERS[(i + pas + CHEVALIERS.length) % CHEVALIERS.length]);
+  }
+  dialog.querySelector(".detail__prec").addEventListener("click", () => voisin(-1));
+  dialog.querySelector(".detail__suiv").addEventListener("click", () => voisin(1));
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") voisin(-1);
+    if (e.key === "ArrowRight") voisin(1);
+  });
+  dialog.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
 
   dialog.querySelector(".fermer").addEventListener("click", () => dialog.close());
   // Clic en dehors de la fenêtre = fermer
@@ -118,6 +187,10 @@ function grilleChevaliers() {
   );
 
   afficher();
+
+  // Ouverture directe depuis un lien partagé (#mu, #shaka…)
+  const depuisLien = trouverChevalier(location.hash.slice(1));
+  if (depuisLien) ouvrir(depuisLien);
 }
 
 // ---------- Chronologie (page chronologie) ----------
@@ -182,6 +255,7 @@ function chronologie() {
 
 document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
+  boutonHaut();
   roueZodiaque();
   grilleChevaliers();
   chronologie();

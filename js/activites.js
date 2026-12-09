@@ -44,6 +44,19 @@ function genererQuestions() {
       choix: [String(c.maison), ...autres(c, (x) => String(x.maison))],
       info: `C'est la ${c.maison}ᵉ des douze maisons.`,
     });
+    q.push({
+      question: `Quel est le surnom de ${c.nom} ?`,
+      bonne: c.alias,
+      choix: [c.alias, ...autres(c, (x) => x.alias)],
+      info: `${c.nom} est surnommé « ${c.alias} ».`,
+    });
+    q.push({
+      question: `D'où vient ${c.nom} ?`,
+      bonne: c.origine,
+      // On évite les doublons (plusieurs chevaliers viennent de Grèce)
+      choix: [c.origine, ...melanger([...new Set(CHEVALIERS.map((x) => x.origine))].filter((o) => o !== c.origine)).slice(0, 3)],
+      info: `${c.nom} est originaire de : ${c.origine}.`,
+    });
   }
 
   // Questions écrites à la main
@@ -54,6 +67,13 @@ function genererQuestions() {
     { question: "Quel chevalier peut réparer les armures ?", bonne: "Mû", choix: ["Mû", "Dohko", "Aldébaran", "Milo"], info: "Mû est le dernier héritier du peuple de Mu." },
     { question: "Combien de piqûres compte la Scarlet Needle avant Antarès ?", bonne: "14", choix: ["14", "12", "7", "15"], info: "Quatorze piqûres, puis le quinzième coup : Antarès." },
     { question: "Quel chevalier garde toujours les yeux fermés ?", bonne: "Shaka", choix: ["Shaka", "Camus", "Shura", "Aphrodite"], info: "Shaka contient ainsi son immense cosmos." },
+    { question: "Quel est le lien entre Aiolia et Aiolos ?", bonne: "Ils sont frères", choix: ["Ils sont frères", "Maître et élève", "Ennemis jurés", "Jumeaux"], info: "Aiolos du Sagittaire est le frère aîné d'Aiolia du Lion." },
+    { question: "Quel Chevalier de Bronze est l'élève du Vieux Maître Dohko ?", bonne: "Shiryu", choix: ["Shiryu", "Hyoga", "Ikki", "Shun"], info: "Shiryu du Dragon s'est entraîné aux Cinq Pics de Rozan." },
+    { question: "Quelle arme le bras de Shura incarne-t-il ?", bonne: "Excalibur", choix: ["Excalibur", "La flèche d'or", "Le bouclier d'Athéna", "Le trident"], info: "Selon la légende, Excalibur lui viendrait d'Athéna elle-même." },
+    { question: "Qui protège l'escalier menant au Grand Pope avec des roses ?", bonne: "Aphrodite", choix: ["Aphrodite", "Shaka", "Masque de Mort", "Milo"], info: "Les roses empoisonnées d'Aphrodite gardent la dernière maison." },
+    { question: "Quelle maison les Bronzes traversent-ils sans combat, devant un testament gravé ?", bonne: "Sagittaire", choix: ["Sagittaire", "Balance", "Bélier", "Gémeaux"], info: "Aiolos y a laissé ses dernières paroles : « Je vous confie Athéna. »" },
+    { question: "Quel Chevalier de Bronze affronte Shaka de la Vierge ?", bonne: "Ikki", choix: ["Ikki", "Seiya", "Hyoga", "Shiryu"], info: "Ikki du Phénix arrive pour sauver ses compagnons." },
+    { question: "Quel est le niveau de cosmos atteint par les Chevaliers d'Or ?", bonne: "Le septième sens", choix: ["Le septième sens", "Le sixième sens", "Le huitième sens", "Le cinquième sens"], info: "Le septième sens permet de frapper à la vitesse de la lumière." },
   );
   return q;
 }
@@ -85,6 +105,7 @@ function quiz() {
       b.className = "choix";
       b.type = "button";
       b.textContent = choix;
+      b.dataset.touche = boite.children.length + 1;
       b.addEventListener("click", () => repondre(b, choix));
       boite.appendChild(b);
     }
@@ -135,6 +156,13 @@ function quiz() {
       </div>`;
     zone.querySelector("button").addEventListener("click", demarrer);
   }
+
+  // Raccourcis clavier : 1-4 pour répondre, Entrée pour continuer
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const b = zone.querySelector(`.choix[data-touche="${e.key}"]:not(:disabled)`);
+    if (b) b.click();
+  });
 
   demarrer();
 }

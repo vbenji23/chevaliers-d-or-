@@ -11,9 +11,10 @@ app.use("/css", express.static(path.join(RACINE, "css")));
 app.use("/js", express.static(path.join(RACINE, "js")));
 
 // Pages du site (liste blanche)
-const PAGES = ["index", "chronologie", "quiz", "memoire", "ton-chevalier"];
+const PAGES = ["index", "chronologie", "quiz", "memoire", "duel", "ton-chevalier"];
 
 app.get("/", (req, res) => res.sendFile(path.join(RACINE, "index.html")));
+app.get("/favicon.svg", (req, res) => res.sendFile(path.join(RACINE, "favicon.svg")));
 for (const page of PAGES) {
   app.get([`/${page}`, `/${page}.html`], (req, res) =>
     res.sendFile(path.join(RACINE, `${page}.html`))

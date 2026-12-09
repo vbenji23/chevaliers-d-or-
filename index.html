@@ -8,6 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#070b1c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Chevaliers d'Or">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -20,6 +24,7 @@
       <a href="chronologie.html">Les Douze Maisons</a>
       <a href="quiz.html">Quiz</a>
       <a href="memoire.html">Mémoire</a>
+      <a href="duel.html">Duel</a>
       <a href="ton-chevalier.html">Ton Chevalier</a>
     </div>
   </nav>
@@ -58,6 +63,7 @@
       <a class="activite" href="quiz.html"><span class="activite__icone" aria-hidden="true">✦</span><h3>Le Quiz</h3><p>Dix questions pour obtenir ton rang, d'apprenti à Grand Pope.</p></a>
       <a class="activite" href="memoire.html"><span class="activite__icone" aria-hidden="true">♈︎</span><h3>Le Mémoire</h3><p>Retrouve les paires de signes en trois niveaux de difficulté.</p></a>
       <a class="activite" href="ton-chevalier.html"><span class="activite__icone" aria-hidden="true">☉</span><h3>Ton Chevalier</h3><p>Ta date de naissance ou un test de personnalité choisit ton gardien.</p></a>
+      <a class="activite" href="duel.html"><span class="activite__icone" aria-hidden="true">⚔</span><h3>Le Duel</h3><p>Oppose deux Chevaliers d'Or et compare leurs cosmos.</p></a>
     </div>
   </section>
 
@@ -71,12 +77,24 @@
           <p class="detail__alias"></p>
         </div>
       </div>
-      <h4>Qui est-il ?</h4>
-      <p class="detail__description"></p>
-      <h4>Techniques</h4>
-      <ul></ul>
+      <div class="detail__infos"></div>
+      <div class="detail__colonnes">
+        <div>
+          <h4>Qui est-il ?</h4>
+          <p class="detail__description"></p>
+          <h4>Techniques</h4>
+          <ul></ul>
+        </div>
+        <div class="detail__radar"></div>
+      </div>
       <h4>Dans la Bataille du Sanctuaire</h4>
       <p class="detail__combat"></p>
+      <div class="detail__pied">
+        <button class="filtre detail__prec" type="button" aria-label="Maison précédente">← Précédent</button>
+        <a class="btn detail__duel" href="duel.html">⚔ Lancer un duel</a>
+        <button class="filtre detail__suiv" type="button" aria-label="Maison suivante">Suivant →</button>
+      </div>
+      <p class="detail__note">Astuce : flèches ← → du clavier pour changer de maison. Statistiques de fan, purement indicatives.</p>
     </div>
   </dialog>
 
