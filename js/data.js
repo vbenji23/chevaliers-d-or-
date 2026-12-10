@@ -170,3 +170,37 @@ const BRONZES = [
     adversaires: ["vierge"],
   },
 ];
+
+// ---------- Quelques Chevaliers d'Argent marquants ----------
+const ARGENTS = [
+  {
+    id: "marin", nom: "Marin", constellation: "Aigle", lettre: "A",
+    description: "Chevalier d'Argent au visage toujours masqué, comme toutes les femmes chevaliers. Elle a formé Seiya au Sanctuaire et le protège dans l'ombre.",
+    techniques: ["Eagle Toe Flash"], liens: ["seiya"], lienTexte: "Maîtresse de Seiya",
+  },
+  {
+    id: "shaina", nom: "Shaina", constellation: "Ophiuchus (le Serpentaire)", lettre: "O",
+    description: "Maîtresse de Cassios, elle jure d'abord la perte de Seiya, qui a vu son visage… avant que la haine ne se change en amour.",
+    techniques: ["Griffes du Tonnerre (Thunder Claw)"], liens: ["seiya"], lienTexte: "Rivale de Seiya",
+  },
+  {
+    id: "misty", nom: "Misty", constellation: "Lézard", lettre: "L",
+    description: "Chevalier d'Argent orgueilleux et obsédé par sa propre beauté, envoyé par le Sanctuaire pour éliminer Seiya.",
+    techniques: ["Marble Tripper"], liens: ["seiya"], lienTexte: "Vaincu par Seiya",
+  },
+  {
+    id: "asterion", nom: "Asterion", constellation: "Chiens de Chasse", lettre: "C",
+    description: "Il lit dans les pensées de ses adversaires et anticipe chacun de leurs coups. Marin le bat en vidant son esprit de toute intention.",
+    techniques: ["Million Ghost Attack"], liens: ["seiya"], lienTexte: "Vaincu par Marin",
+  },
+  {
+    id: "algol", nom: "Algol", constellation: "Persée", lettre: "P",
+    description: "Son bouclier de Méduse change en pierre quiconque le regarde. Pour le vaincre, Shiryu se crève les yeux.",
+    techniques: ["Bouclier de Méduse", "Ras Al Ghul Gorgonio"], liens: ["shiryu"], lienTexte: "Vaincu par Shiryu",
+  },
+  {
+    id: "orphee", nom: "Orphée", constellation: "Lyre", lettre: "L",
+    description: "Considéré comme le plus fort des Chevaliers d'Argent, capable de rivaliser avec un Chevalier d'Or. Il est descendu aux Enfers par amour pour Eurydice.",
+    techniques: ["Stringer Nocturne", "Death Trip Serenade"], liens: ["seiya", "shun"], lienTexte: "Allié de Seiya et Shun aux Enfers",
+  },
+];

@@ -11,7 +11,7 @@ app.use("/css", express.static(path.join(RACINE, "css")));
 app.use("/js", express.static(path.join(RACINE, "js")));
 
 // Pages du site (liste blanche)
-const PAGES = ["index", "chronologie", "quiz", "memoire", "duel", "ton-chevalier", "trophees", "sanctuaire", "bronzes"];
+const PAGES = ["index", "chronologie", "quiz", "memoire", "duel", "ton-chevalier", "trophees", "sanctuaire", "bronzes", "aventure"];
 
 app.get("/", (req, res) => res.sendFile(path.join(RACINE, "index.html")));
 app.use("/icons", express.static(path.join(RACINE, "icons")));

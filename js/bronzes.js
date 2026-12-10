@@ -58,6 +58,49 @@ function pageBronzes() {
     zone.appendChild(art);
   }
 
+  // ---- Chevaliers d'Argent ----
+  const zoneArgent = document.getElementById("argents");
+  if (zoneArgent) {
+    for (const s of ARGENTS) {
+      const art = document.createElement("details");
+      art.className = "bronze bronze--argent";
+      art.id = s.id;
+      const allies = s.liens.map((id) => BRONZES.find((x) => x.id === id));
+      art.innerHTML = `
+        <summary>
+          <span class="bronze__embleme" aria-hidden="true">${echapper(s.lettre)}</span>
+          <span class="bronze__titre">
+            <b>${echapper(s.nom)}</b>
+            <small>Chevalier d'Argent · ${echapper(s.constellation)}</small>
+          </span>
+          <span class="bronze__ouvrir" aria-hidden="true">+</span>
+        </summary>
+        <div class="bronze__corps">
+          <p>${echapper(s.description)}</p>
+          <h4>Techniques</h4>
+          <ul class="fiche__tech">${s.techniques.map((t) => `<li class="carte__tech">${echapper(t)}</li>`).join("")}</ul>
+          <h4>${echapper(s.lienTexte)}</h4>
+          <ul class="bronze__ors">
+            ${allies.map((x) => `<li><a href="#${x.id}" data-ouvrir="${x.id}">${echapper(x.nom)} <small>${echapper(x.constellation)}</small></a></li>`).join("")}
+          </ul>
+        </div>`;
+      art.addEventListener("toggle", () => {
+        if (!art.open) return;
+        son.jouer("clic");
+        history.replaceState(null, "", `#${s.id}`);
+      });
+      zoneArgent.appendChild(art);
+    }
+  }
+
+  // Lien vers un Bronze depuis une fiche d'Argent : on l'ouvre
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-ouvrir]");
+    if (!a) return;
+    const cible = document.getElementById(a.dataset.ouvrir);
+    if (cible) { e.preventDefault(); cible.open = true; cible.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  });
+
   // Lien direct : bronzes.html#shiryu ouvre la bonne fiche
   const cible = document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (cible && cible.classList.contains("bronze")) {

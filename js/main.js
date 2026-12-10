@@ -68,6 +68,8 @@ const TROPHEES = [
   { id: "recherche", icone: "⌕", titre: "L'œil du Sanctuaire", texte: "Utiliser la recherche rapide (Ctrl + K)." },
   { id: "carte", icone: "▣", titre: "Collectionneur", texte: "Télécharger la carte d'un Chevalier d'Or." },
   { id: "memoire-tech", icone: "✺", titre: "Maître des techniques", texte: "Gagner le mémoire en mode Techniques (6 paires ou plus)." },
+  { id: "athena-sauvee", icone: "♀", titre: "Athéna est sauvée", texte: "Gagner le mode aventure des douze maisons." },
+  { id: "seul-contre-tous", icone: "⚡", titre: "Seul contre tous", texte: "Gagner l'aventure sans laisser un compagnon combattre à ta place." },
 ];
 
 // Rang du joueur selon le nombre de trophées
@@ -75,8 +77,8 @@ const RANGS = [
   [0, "Apprenti", "Ton entraînement ne fait que commencer."],
   [4, "Chevalier de Bronze", "Tu as gagné ta première armure."],
   [8, "Chevalier d'Argent", "Le Sanctuaire commence à te craindre."],
-  [12, "Chevalier d'Or", "Tu gardes l'une des douze maisons."],
-  [16, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
+  [13, "Chevalier d'Or", "Tu gardes l'une des douze maisons."],
+  [18, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
 ];
 
 // ---------- Effets sonores (synthétisés, désactivés par défaut) ----------
@@ -214,6 +216,7 @@ function afficherProfil(nb) {
     ["Fiches des Ors consultées", `${trophees.fichesVues()} / 12`],
     ["Fiches des Bronzes lues", `${(lire("bronzes-lus") || []).length} / 5`],
     ["Série de la question du jour", `${qdj ? qdj.serie : 0} jour(s)`],
+    ["Aventure : meilleur temps restant", lire("aventure-record") === null ? "—" : `${Math.floor(lire("aventure-record"))} h${lire("aventure-record") % 1 ? " 30" : ""}`],
   ];
   zone.innerHTML = `
     <div class="profil__rang">
@@ -250,7 +253,7 @@ function pageTrophees() {
     if (!confirm("Effacer tous tes trophées et records ?")) return;
     try {
       for (const cle of Object.keys(localStorage)) {
-        if (/^(trophees|fiches-vues|quiz-record|memoire-record-|bronzes-lus|question-jour)/.test(cle)) localStorage.removeItem(cle);
+        if (/^(trophees|fiches-vues|quiz-record|memoire-record-|bronzes-lus|question-jour|aventure-record)/.test(cle)) localStorage.removeItem(cle);
       }
     } catch { /* ignoré */ }
     afficher();
@@ -291,7 +294,8 @@ const sansAccents = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCas
 function indexRecherche() {
   const items = [
     ["Les Chevaliers d'Or", "Page", "index.html"],
-    ["Les Chevaliers de Bronze", "Page", "bronzes.html"],
+    ["Les Chevaliers de Bronze et d'Argent", "Page", "bronzes.html"],
+    ["Aventure : traverse les douze maisons", "Jeu", "aventure.html"],
     ["Les Douze Maisons (chronologie)", "Page", "chronologie.html"],
     ["Carte du Sanctuaire", "Page", "sanctuaire.html"],
     ["Quiz", "Jeu", "quiz.html"],
@@ -311,6 +315,12 @@ function indexRecherche() {
     for (const b of BRONZES) {
       items.push({ titre: b.nom, type: `Bronze · ${b.constellation}`, url: `bronzes.html#${b.id}`, mots: `${b.nom} ${b.constellation} ${b.maitre} ${b.lieu}` });
       for (const t of b.techniques) items.push({ titre: t, type: `Technique de ${b.nom}`, url: `bronzes.html#${b.id}`, mots: `${t} ${b.nom}` });
+    }
+  }
+  if (typeof ARGENTS !== "undefined") {
+    for (const s of ARGENTS) {
+      items.push({ titre: s.nom, type: `Argent · ${s.constellation}`, url: `bronzes.html#${s.id}`, mots: `${s.nom} ${s.constellation} argent` });
+      for (const t of s.techniques) items.push({ titre: t, type: `Technique de ${s.nom}`, url: `bronzes.html#${s.id}`, mots: `${t} ${s.nom}` });
     }
   }
   for (const it of items) it.cle = sansAccents(it.mots);

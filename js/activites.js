@@ -42,6 +42,20 @@ function genererQuestions() {
     });
   }
 
+  // Questions sur les Chevaliers d'Argent
+  for (const s of ARGENTS) {
+    q.push({
+      question: `Quelle est la constellation de ${s.nom}, Chevalier d'Argent ?`,
+      bonne: s.constellation,
+      choix: [s.constellation, ...melanger(ARGENTS.filter((x) => x !== s)).slice(0, 3).map((x) => x.constellation)],
+      info: `${s.nom} : ${s.lienTexte.toLowerCase()}.`,
+    });
+  }
+  q.push(
+    { question: "Pourquoi Marin porte-t-elle un masque ?", bonne: "Les femmes chevaliers doivent cacher leur visage", choix: ["Les femmes chevaliers doivent cacher leur visage", "Pour cacher une blessure", "C'est son armure qui l'exige", "Pour ne pas être reconnue par Saga"], info: "Une femme chevalier dont le visage est vu doit tuer ou aimer celui qui l'a vu." },
+    { question: "Comment Shiryu triomphe-t-il du bouclier de Méduse d'Algol ?", bonne: "Il se crève les yeux", choix: ["Il se crève les yeux", "Il brise le bouclier avec Excalibur", "Il ferme les yeux", "Il utilise un miroir"], info: "Sans la vue, la pétrification n'a plus d'effet sur lui." },
+  );
+
   for (const c of CHEVALIERS) {
     q.push({
       question: `Qui garde la Maison ${c.de} ${c.signe} ?`,

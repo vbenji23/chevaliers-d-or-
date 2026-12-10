@@ -1034,3 +1034,57 @@ kbd {
 @media (max-width: 640px) { .profil { grid-template-columns: 1fr; } }
 
 @media (min-width: 1301px) and (max-width: 1420px) { .nav__liens { gap: 0.8rem; font-size: 0.93rem; } }
+
+/* ============================================================
+   Vague 6 : Argent, aventure
+   ============================================================ */
+.bronze--argent { background: linear-gradient(160deg, rgba(200, 210, 230, 0.1), rgba(255, 255, 255, 0.02) 60%); }
+.bronze--argent[open] { border-color: #c0c8d8; box-shadow: 0 10px 40px rgba(192, 200, 216, 0.15); }
+.bronze--argent .bronze__embleme { border-color: #c0c8d8; color: #e3e8f2; box-shadow: 0 0 18px rgba(192, 200, 216, 0.35); }
+.bronze--argent .bronze__titre small { color: #c0c8d8; }
+.bronze--argent[open] .bronze__ouvrir { color: #c0c8d8; }
+
+.activite--vedette { border-color: var(--gold); box-shadow: 0 0 30px rgba(212, 175, 55, 0.2); }
+
+.aventure h2 { margin-bottom: 0.4rem; }
+.aventure__heros { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; }
+.aventure__heros .mode { justify-items: center; }
+.aventure__etat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+  text-align: left;
+}
+.aventure__etat > div { padding: 0.7rem 0.9rem; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); }
+.aventure__etat small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.aventure__etat b { font-size: 1.05rem; }
+.aventure__flammes { display: flex; gap: 3px; margin-top: 0.4rem; }
+.aventure__flammes span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+.aventure__flammes span.allume { background: linear-gradient(90deg, #f5a03c, var(--gold-light)); box-shadow: 0 0 6px rgba(245, 160, 60, 0.6); }
+.aventure__cosmos { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); margin-top: 0.4rem; overflow: hidden; }
+.aventure__cosmos span { display: block; height: 100%; background: linear-gradient(90deg, #7aa2ff, var(--gold-light)); transition: width 0.5s; }
+.aventure__recit { margin: 0 0 1.2rem; padding: 0.8rem 1rem; border-radius: 10px; text-align: left; border-left: 3px solid #4ade80; background: rgba(74, 222, 128, 0.07); animation: apparait 0.4s ease-out; }
+.aventure__recit--echec { border-left-color: #f87171; background: rgba(248, 113, 113, 0.08); }
+.aventure__maison { margin-bottom: 1.2rem; }
+.aventure__symbole { font-size: 3.4rem; color: var(--gold); line-height: 1; display: block; text-shadow: 0 0 24px rgba(212, 175, 55, 0.5); }
+.aventure__maison p:last-child { color: var(--muted); margin: 0; }
+.aventure__choix { display: grid; gap: 0.6rem; max-width: 560px; margin: 0 auto; }
+.aventure__choix .choix { display: grid; gap: 0.15rem; text-align: left; padding-left: 3rem; position: relative; }
+.aventure__choix .choix::before {
+  content: attr(data-touche);
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.aventure__choix .choix small { color: var(--muted); font-weight: 400; }
+.titre-section { margin-top: 3.5rem !important; }
