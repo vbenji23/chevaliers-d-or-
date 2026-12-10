@@ -12,12 +12,14 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 - **Duel** : oppose deux Chevaliers d'Or, compare leurs statistiques (radar + jauges) et lance un combat en trois manches. En cas d'égalité… la Guerre des Mille Jours. Lien partageable : `duel.html#camus-milo`.
 - **Les Chevaliers de Bronze** : Seiya, Shiryu, Hyoga, Shun et Ikki — maître, lieu d'entraînement, techniques et liens vers les Chevaliers d'Or qu'ils ont affrontés (`bronzes.html#hyoga` ouvre directement la fiche).
 - **Recherche rapide** : `Ctrl + K` (ou `/`) sur n'importe quelle page pour trouver un chevalier, une technique ou une page, au clavier.
+- **Lecture à voix haute** : bouton « Écouter » sur les fiches des Ors et des Bronzes (synthèse vocale du navigateur, en français).
+- **Thème clair « marbre »** : bouton ☀ / ☾ dans le menu, choix mémorisé, sans flash au chargement.
 - **Carte à collectionner** : télécharge la carte PNG d'un Chevalier d'Or (symbole, stats, technique phare), depuis sa fiche ou le résultat de « Ton Chevalier ».
 - **Carte du Sanctuaire** : la montagne et ses douze temples en SVG, cliquables (ou au clavier), avec le combat de chaque maison ; le bouton « Lancer l'ascension » fait grimper le cosmos des Bronzes jusqu'au palais du Grand Pope.
 - **Question du jour** (accueil) : la même pour tout le monde chaque jour, avec une série de bonnes réponses d'affilée.
 - **Quiz** : 10 questions tirées au hasard parmi plus de 80, mode **classique** ou **contre la montre** (15 s par question), réponses au clavier (touches 1 à 4), récapitulatif des erreurs, avec correction, rang final (d'Apprenti à Grand Pope) et meilleur score enregistré.
-- **Jeu de mémoire** : retrouve les paires de signes, 3 niveaux (4, 6 ou 12 paires), chrono, compteur de coups et record par niveau.
-- **Trophées** : 15 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi et remise à zéro.
+- **Jeu de mémoire** : 2 modes (paires de signes, ou associer chaque chevalier à sa technique), 3 niveaux (4, 6 ou 12 paires), chrono, compteur de coups et record par niveau et par mode.
+- **Trophées** : 16 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi avec **rang du joueur** (Apprenti → Bronze → Argent → Or → Grand Pope), statistiques et records, remise à zéro.
 - **Quel Chevalier d'Or es-tu ?** : par ta date de naissance ou par un test de personnalité en 6 questions.
 - Ciel étoilé animé (canvas), roue du zodiaque, couleur par élément sur les cartes, bouton « retour en haut », menu burger sur mobile, **effets sonores** synthétisés (Web Audio, désactivés par défaut, bouton 🔇/🔊), favicon, page 404 thématique, **site installable et consultable hors ligne** (manifest + service worker), design responsive (mobile) et respect du réglage « réduire les animations ».
 
@@ -66,7 +68,7 @@ Dans **Settings → Pages**, choisis la branche `main` et le dossier `/ (root)`.
 
 ## 🛠️ Technologies
 
-HTML5, CSS3 (Grid, variables, animations), JavaScript vanilla (IntersectionObserver, `<dialog>`, Canvas, SVG, Web Audio, localStorage, Service Worker), Node.js / Express.
+HTML5, CSS3 (Grid, variables, animations), JavaScript vanilla (IntersectionObserver, `<dialog>`, Canvas, SVG, Web Audio, Web Speech, localStorage, Service Worker), Node.js / Express.
 
 > Les statistiques du radar et du duel sont des estimations de fan : la série ne donne aucun chiffre officiel.
 

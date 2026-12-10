@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <script>try { if (localStorage.getItem("theme") === "marbre") document.documentElement.dataset.theme = "marbre"; } catch (e) {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jeu de mémoire — Chevaliers d'Or</title>
   <meta name="description" content="Retrouve les paires de Chevaliers d'Or en un minimum de coups.">
@@ -37,7 +38,7 @@
     <div>
       <p class="hero__sur-titre">Mini-jeu</p>
       <h1>Le Mémoire du Zodiaque</h1>
-      <p class="hero__texte">Retourne les cartes et retrouve les paires de signes en un minimum de coups. Ton meilleur score est gardé pour chaque niveau.</p>
+      <p class="hero__texte">Retourne les cartes et retrouve les paires en un minimum de coups. En mode « Techniques », associe chaque Chevalier d'Or à sa technique. Ton meilleur score est gardé pour chaque niveau.</p>
     </div>
   </header>
 
@@ -49,6 +50,11 @@
           <option value="4">Bronze — 4 paires</option>
           <option value="6" selected>Argent — 6 paires</option>
           <option value="12">Or — 12 paires</option>
+        </select>
+        <label for="mode-memoire">Mode</label>
+        <select id="mode-memoire">
+          <option value="symboles" selected>Symboles</option>
+          <option value="techniques">Techniques</option>
         </select>
         <button class="btn" id="rejouer" type="button">Nouvelle partie</button>
       </div>

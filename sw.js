@@ -1,5 +1,5 @@
 // Service worker : le site reste consultable hors ligne une fois visité
-const VERSION = "sanctuaire-v4";
+const VERSION = "sanctuaire-v5";
 const FICHIERS = [
   "./", "index.html", "chronologie.html", "quiz.html", "memoire.html", "duel.html",
   "ton-chevalier.html", "trophees.html", "sanctuaire.html", "bronzes.html", "404.html",

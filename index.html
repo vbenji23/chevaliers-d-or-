@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <script>try { if (localStorage.getItem("theme") === "marbre") document.documentElement.dataset.theme = "marbre"; } catch (e) {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Chevaliers d'Or — Les Chevaliers du Zodiaque</title>
   <meta name="description" content="Les douze Chevaliers d'Or du Sanctuaire : signes, techniques et combats de la Bataille des Douze Maisons.">
@@ -72,7 +73,7 @@
       <a class="activite" href="memoire.html"><span class="activite__icone" aria-hidden="true">♈︎</span><h3>Le Mémoire</h3><p>Retrouve les paires de signes en trois niveaux de difficulté.</p></a>
       <a class="activite" href="ton-chevalier.html"><span class="activite__icone" aria-hidden="true">☉</span><h3>Ton Chevalier</h3><p>Ta date de naissance ou un test de personnalité choisit ton gardien.</p></a>
       <a class="activite" href="duel.html"><span class="activite__icone" aria-hidden="true">⚔</span><h3>Le Duel</h3><p>Oppose deux Chevaliers d'Or et compare leurs cosmos.</p></a>
-      <a class="activite" href="trophees.html"><span class="activite__icone" aria-hidden="true">♛</span><h3>Les Trophées</h3><p>Quinze trophées à débloquer en explorant tout le Sanctuaire.</p></a>
+      <a class="activite" href="trophees.html"><span class="activite__icone" aria-hidden="true">♛</span><h3>Les Trophées</h3><p>Seize trophées à débloquer en explorant tout le Sanctuaire.</p></a>
       <a class="activite" href="bronzes.html"><span class="activite__icone" aria-hidden="true">✧</span><h3>Les Bronzes</h3><p>Seiya et ses compagnons face aux gardiens d'or.</p></a>
       <a class="activite" href="sanctuaire.html"><span class="activite__icone" aria-hidden="true">▲</span><h3>La Carte</h3><p>Gravis la montagne du Sanctuaire, temple après temple.</p></a>
     </div>
@@ -105,6 +106,7 @@
         <span class="detail__actions">
           <a class="btn detail__duel" href="duel.html">⚔ Duel</a>
           <button class="btn btn--discret detail__carte" type="button">▣ Carte PNG</button>
+          <button class="btn btn--discret detail__lire" type="button">🔈 Écouter</button>
         </span>
         <button class="filtre detail__suiv" type="button" aria-label="Maison suivante">Suivant →</button>
       </div>

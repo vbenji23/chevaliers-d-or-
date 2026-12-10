@@ -67,6 +67,16 @@ const TROPHEES = [
   { id: "cinq-bronzes", icone: "✧", titre: "Les cinq héros", texte: "Lire les fiches des cinq Chevaliers de Bronze." },
   { id: "recherche", icone: "⌕", titre: "L'œil du Sanctuaire", texte: "Utiliser la recherche rapide (Ctrl + K)." },
   { id: "carte", icone: "▣", titre: "Collectionneur", texte: "Télécharger la carte d'un Chevalier d'Or." },
+  { id: "memoire-tech", icone: "✺", titre: "Maître des techniques", texte: "Gagner le mémoire en mode Techniques (6 paires ou plus)." },
+];
+
+// Rang du joueur selon le nombre de trophées
+const RANGS = [
+  [0, "Apprenti", "Ton entraînement ne fait que commencer."],
+  [4, "Chevalier de Bronze", "Tu as gagné ta première armure."],
+  [8, "Chevalier d'Argent", "Le Sanctuaire commence à te craindre."],
+  [12, "Chevalier d'Or", "Tu gardes l'une des douze maisons."],
+  [16, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
 ];
 
 // ---------- Effets sonores (synthétisés, désactivés par défaut) ----------
@@ -184,6 +194,36 @@ function notifier(texte) {
   setTimeout(() => { t.remove(); if (!zone.children.length) zone.remove(); }, 4300);
 }
 
+// ---------- Profil du joueur (page Trophées) ----------
+function afficherProfil(nb) {
+  const zone = document.getElementById("profil");
+  if (!zone) return;
+  const lire = (cle) => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
+  const [, rang, phrase] = [...RANGS].reverse().find(([min]) => nb >= min);
+  const suivant = RANGS.find(([min]) => min > nb);
+  const memo = (n, tech) => {
+    const r = lire(`memoire-record-${tech ? "tech-" : ""}${n}`);
+    return r ? `${r.coups} coups · ${r.secondes}s` : "—";
+  };
+  const qdj = lire("question-jour");
+  const lignes = [
+    ["Quiz classique", lire("quiz-record") === null ? "—" : `${lire("quiz-record")} / 10`],
+    ["Quiz contre la montre", lire("quiz-record-chrono") === null ? "—" : `${lire("quiz-record-chrono")} / 10`],
+    ["Mémoire Bronze / Argent / Or", `${memo(4)} · ${memo(6)} · ${memo(12)}`],
+    ["Mémoire Techniques (Argent / Or)", `${memo(6, true)} · ${memo(12, true)}`],
+    ["Fiches des Ors consultées", `${trophees.fichesVues()} / 12`],
+    ["Fiches des Bronzes lues", `${(lire("bronzes-lus") || []).length} / 5`],
+    ["Série de la question du jour", `${qdj ? qdj.serie : 0} jour(s)`],
+  ];
+  zone.innerHTML = `
+    <div class="profil__rang">
+      <p class="hero__sur-titre">Ton rang</p>
+      <h2>${rang}</h2>
+      <p>${phrase}${suivant ? ` Encore ${suivant[0] - nb} trophée${suivant[0] - nb > 1 ? "s" : ""} pour devenir ${suivant[1]}.` : ""}</p>
+    </div>
+    <dl class="profil__stats">${lignes.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+}
+
 // ---------- Page Trophées ----------
 function pageTrophees() {
   const grille = document.getElementById("trophees");
@@ -192,6 +232,7 @@ function pageTrophees() {
     const etat = trophees.lire();
     const nb = TROPHEES.filter((t) => etat[t.id]).length;
     document.getElementById("trophees-total").textContent = `${nb} / ${TROPHEES.length}`;
+    afficherProfil(nb);
     document.querySelector(".trophees__barre span").style.width = `${(nb / TROPHEES.length) * 100}%`;
     grille.innerHTML = TROPHEES.map((t) => {
       const date = etat[t.id] ? new Date(etat[t.id]).toLocaleDateString("fr-FR") : null;
@@ -209,7 +250,7 @@ function pageTrophees() {
     if (!confirm("Effacer tous tes trophées et records ?")) return;
     try {
       for (const cle of Object.keys(localStorage)) {
-        if (/^(trophees|fiches-vues|quiz-record|memoire-record-)/.test(cle)) localStorage.removeItem(cle);
+        if (/^(trophees|fiches-vues|quiz-record|memoire-record-|bronzes-lus|question-jour)/.test(cle)) localStorage.removeItem(cle);
       }
     } catch { /* ignoré */ }
     afficher();
@@ -217,6 +258,58 @@ function pageTrophees() {
   afficher();
 }
 
+
+
+// ---------- Thème clair « marbre » ----------
+function boutonTheme() {
+  const nav = document.querySelector(".nav");
+  if (!nav) return;
+  const b = document.createElement("button");
+  b.className = "nav__son nav__theme";
+  b.type = "button";
+  const maj = () => {
+    const marbre = document.documentElement.dataset.theme === "marbre";
+    b.textContent = marbre ? "☾" : "☀";
+    b.setAttribute("aria-label", marbre ? "Passer au thème nuit étoilée" : "Passer au thème marbre (clair)");
+    b.title = b.getAttribute("aria-label");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", marbre ? "#efe9dc" : "#070b1c");
+  };
+  b.addEventListener("click", () => {
+    const marbre = document.documentElement.dataset.theme !== "marbre";
+    if (marbre) document.documentElement.dataset.theme = "marbre";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("theme", marbre ? "marbre" : "nuit"); } catch { /* ignoré */ }
+    son.jouer("clic");
+    maj();
+  });
+  maj();
+  nav.insertBefore(b, nav.querySelector(".nav__son") || nav.querySelector(".nav__liens"));
+}
+
+// ---------- Lecture à voix haute (synthèse vocale du navigateur) ----------
+function lireAVoix(texte, bouton) {
+  if (!("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
+  const enCours = bouton.classList.contains("lecture--active");
+  synth.cancel();
+  document.querySelectorAll(".lecture--active").forEach((b) => {
+    b.classList.remove("lecture--active");
+    b.textContent = "🔈 Écouter";
+  });
+  if (enCours) return; // deuxième clic = stop
+  const phrase = new SpeechSynthesisUtterance(texte);
+  phrase.lang = "fr-FR";
+  const voix = synth.getVoices().find((v) => v.lang && v.lang.startsWith("fr"));
+  if (voix) phrase.voice = voix;
+  phrase.rate = 1;
+  const fin = () => { bouton.classList.remove("lecture--active"); bouton.textContent = "🔈 Écouter"; };
+  phrase.onend = fin;
+  phrase.onerror = fin;
+  bouton.classList.add("lecture--active");
+  bouton.textContent = "■ Arrêter";
+  synth.speak(phrase);
+}
+const voixDisponible = () => "speechSynthesis" in window;
 
 // ---------- Recherche rapide (Ctrl + K ou « / ») ----------
 const sansAccents = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -531,6 +624,12 @@ function grilleChevaliers() {
   let actuel = null;
 
   function ouvrir(c) {
+    if (actuel && actuel !== c && voixDisponible() && speechSynthesis.speaking) {
+      speechSynthesis.cancel();
+      const bl = dialog.querySelector(".detail__lire");
+      bl.classList.remove("lecture--active");
+      bl.textContent = "🔈 Écouter";
+    }
     actuel = c;
     dialog.querySelector(".detail__symbole").textContent = symboleTexte(c.symbole);
     dialog.querySelector("h3").textContent = c.nom;
@@ -567,6 +666,13 @@ function grilleChevaliers() {
   }
   dialog.querySelector(".detail__prec").addEventListener("click", () => voisin(-1));
   dialog.querySelector(".detail__carte").addEventListener("click", () => telechargerCarte(actuel));
+  const btnLire = dialog.querySelector(".detail__lire");
+  if (voixDisponible()) {
+    btnLire.addEventListener("click", () => lireAVoix(
+      `${actuel.nom}, ${actuel.alias}, Chevalier d'Or ${actuel.de} ${actuel.signe}. ${actuel.description} Dans la bataille du Sanctuaire : ${actuel.combat}`,
+      btnLire));
+  } else btnLire.hidden = true;
+  dialog.addEventListener("close", () => { if (voixDisponible()) speechSynthesis.cancel(); btnLire.classList.remove("lecture--active"); btnLire.textContent = "🔈 Écouter"; });
   dialog.querySelector(".detail__suiv").addEventListener("click", () => voisin(1));
   dialog.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") voisin(-1);
@@ -668,6 +774,7 @@ document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
   menuMobile();
   boutonSon();
+  boutonTheme();
   rechercheRapide();
   boutonHaut();
   pageTrophees();

@@ -276,11 +276,15 @@ function memoire() {
   const elRecord = document.getElementById("record");
   const elMessage = document.getElementById("message-memoire");
   const selectNiveau = document.getElementById("niveau");
+  const selectMode = document.getElementById("mode-memoire");
 
-  let retournees, trouvees, coups, secondes, chrono, bloque, nbPaires;
+  let retournees, trouvees, coups, secondes, chrono, bloque, nbPaires, mode;
+  // Clé du record : un par niveau et par mode
+  const cleRecord = () => (mode === "techniques" ? `memoire-record-tech-${nbPaires}` : `memoire-record-${nbPaires}`);
 
   function demarrer() {
     nbPaires = Number(selectNiveau.value);
+    mode = selectMode ? selectMode.value : "symboles";
     clearInterval(chrono);
     chrono = null;
     retournees = [];
@@ -292,18 +296,24 @@ function memoire() {
     majStats();
 
     const choisis = melanger(CHEVALIERS).slice(0, nbPaires);
-    const cartes = melanger([...choisis, ...choisis]);
+    // Mode « techniques » : une carte chevalier + une carte technique par paire
+    const cartes = melanger([
+      ...choisis.map((c) => ({ c, tech: false })),
+      ...choisis.map((c) => ({ c, tech: mode === "techniques" })),
+    ]);
     plateau.innerHTML = "";
     plateau.style.setProperty("--colonnes", nbPaires <= 6 ? 4 : 6);
-    for (const c of cartes) {
+    for (const { c, tech } of cartes) {
       const carte = document.createElement("button");
       carte.type = "button";
-      carte.className = "memo";
+      carte.className = "memo" + (tech ? " memo--tech" : "");
       carte.dataset.id = c.id;
       carte.setAttribute("aria-label", "Carte cachée");
-      carte.innerHTML = `
-        <span class="memo__face memo__dos" aria-hidden="true">✦</span>
-        <span class="memo__face memo__avant"><b>${symboleTexte(c.symbole)}</b><small>${c.nom}</small></span>`;
+      const avant = tech
+        ? `<span class="memo__face memo__avant"><b>${echapper(c.techniques[0])}</b><small>Technique</small></span>`
+        : `<span class="memo__face memo__avant"><b>${symboleTexte(c.symbole)}</b><small>${c.nom}</small></span>`;
+      carte.innerHTML = `<span class="memo__face memo__dos" aria-hidden="true">✦</span>${avant}`;
+      carte.dataset.label = tech ? `Technique ${c.techniques[0]}` : `${c.nom}, ${c.signe}`;
       carte.addEventListener("click", () => retourner(carte, c));
       plateau.appendChild(carte);
     }
@@ -313,7 +323,7 @@ function memoire() {
     elCoups.textContent = coups;
     elTemps.textContent = `${secondes}s`;
     elPaires.textContent = `${trouvees} / ${nbPaires}`;
-    const r = stock.lire(`memoire-record-${nbPaires}`);
+    const r = stock.lire(cleRecord());
     elRecord.textContent = r ? `${r.coups} coups · ${r.secondes}s` : "—";
   }
 
@@ -323,7 +333,7 @@ function memoire() {
 
     carte.classList.add("retournee");
     son.jouer("retourne");
-    carte.setAttribute("aria-label", `${c.nom}, ${c.signe}`);
+    carte.setAttribute("aria-label", carte.dataset.label);
     retournees.push(carte);
     if (retournees.length < 2) return;
 
@@ -335,7 +345,9 @@ function memoire() {
       retournees = [];
       trouvees++;
       son.jouer("paire");
-      elMessage.textContent = `Paire trouvée : ${c.nom} ${c.de} ${c.signe} !`;
+      elMessage.textContent = mode === "techniques"
+        ? `Paire trouvée : ${c.techniques[0]} est la technique de ${c.nom} !`
+        : `Paire trouvée : ${c.nom} ${c.de} ${c.signe} !`;
       if (trouvees === nbPaires) victoire();
     } else {
       bloque = true;
@@ -353,7 +365,7 @@ function memoire() {
 
   function victoire() {
     clearInterval(chrono);
-    const cle = `memoire-record-${nbPaires}`;
+    const cle = cleRecord();
     const ancien = stock.lire(cle);
     const nouveau = !ancien || coups < ancien.coups || (coups === ancien.coups && secondes < ancien.secondes);
     if (nouveau) stock.ecrire(cle, { coups, secondes });
@@ -361,10 +373,12 @@ function memoire() {
     elMessage.textContent = `Victoire en ${coups} coups et ${secondes}s !` + (nouveau ? " ★ Nouveau record !" : "");
     son.jouer("victoire");
     if (nbPaires === 12 && typeof trophees !== "undefined") trophees.debloquer("memoire-or");
+    if (mode === "techniques" && nbPaires >= 6) trophees.debloquer("memoire-tech");
   }
 
   document.getElementById("rejouer").addEventListener("click", demarrer);
   selectNiveau.addEventListener("change", demarrer);
+  if (selectMode) selectMode.addEventListener("change", demarrer);
   demarrer();
 }
 

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <script>try { if (localStorage.getItem("theme") === "marbre") document.documentElement.dataset.theme = "marbre"; } catch (e) {}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trophées — Chevaliers d'Or</title>
   <meta name="description" content="Tes trophées et records sur le site des Chevaliers d'Or.">
@@ -42,8 +43,9 @@
   </header>
 
   <main class="section">
+    <div class="panneau panneau--large profil" id="profil"></div>
     <div class="panneau panneau--large">
-      <p class="trophees__total">Trophées débloqués : <b id="trophees-total">0 / 15</b></p>
+      <p class="trophees__total">Trophées débloqués : <b id="trophees-total">0 / 16</b></p>
       <div class="trophees__barre"><span></span></div>
       <ul class="trophees" id="trophees"></ul>
       <button class="btn btn--discret" id="trophees-reset" type="button">Tout effacer</button>

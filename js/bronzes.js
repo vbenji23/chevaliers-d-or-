@@ -27,6 +27,7 @@ function pageBronzes() {
       </summary>
       <div class="bronze__corps">
         <p>${echapper(b.description)}</p>
+        <button class="btn btn--discret bronze__lire" type="button">🔈 Écouter</button>
         <dl class="bronze__infos">
           <div><dt>Maître</dt><dd>${echapper(b.maitre)}</dd></div>
           <div><dt>Entraînement</dt><dd>${echapper(b.lieu)}</dd></div>
@@ -38,6 +39,12 @@ function pageBronzes() {
           ${ors.map((c) => `<li><a href="index.html#${c.slug}"><span aria-hidden="true">${symboleTexte(c.symbole)}</span> ${echapper(c.nom)} <small>${echapper(c.signe)}</small></a></li>`).join("")}
         </ul>
       </div>`;
+
+    const lire = art.querySelector(".bronze__lire");
+    if (voixDisponible()) {
+      lire.addEventListener("click", () => lireAVoix(
+        `${b.nom}, Chevalier de Bronze ${b.de} ${b.constellation}. ${b.description} Son maître : ${b.maitre}.`, lire));
+    } else lire.hidden = true;
 
     art.addEventListener("toggle", () => {
       if (!art.open) return;
