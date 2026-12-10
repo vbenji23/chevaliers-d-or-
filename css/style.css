@@ -795,7 +795,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 
 /* Menu burger (mobile et écrans moyens : 9 liens ne tiennent plus) */
 .nav__burger { display: none; }
-@media (max-width: 1180px) {
+@media (max-width: 1300px) {
   .nav { flex-direction: row; flex-wrap: wrap; }
   .nav__burger {
     display: grid;
@@ -838,8 +838,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 .nav__liens { order: 2; }
 .nav__son[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.35); }
 .nav__son:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
-@media (min-width: 1181px) { .nav__son { margin-left: 0; } }
-@media (max-width: 1180px) {
+@media (min-width: 1301px) { .nav__son { margin-left: 0; } }
+@media (max-width: 1300px) {
   .nav__burger { order: 4; }
   .nav__liens { order: 5; }
 }
@@ -894,8 +894,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 .nav { gap: 0.6rem; }
 .nav__liens { gap: 1.1rem; }
 .nav__chercher { font-size: 1.2rem; color: var(--gold); }
-@media (min-width: 1181px) { .nav__chercher { margin-left: 0; } .nav__liens { order: 1; margin-left: auto; } }
-@media (max-width: 1180px) { .nav__chercher { margin-left: auto; } .nav__son:not(.nav__chercher) { margin-left: 0; } }
+@media (min-width: 1301px) { .nav__chercher { margin-left: 0; } .nav__liens { order: 1; margin-left: auto; } }
+@media (max-width: 1300px) { .nav__chercher { margin-left: auto; } .nav__son:not(.nav__chercher) { margin-left: 0; } }
 .nav__burger { margin-left: 0; }
 
 .detail__actions { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
@@ -1111,3 +1111,25 @@ kbd {
 [data-theme="marbre"] .temple--actif .temple__fond { fill: #f2e2a8; }
 [data-theme="marbre"] .cosmos { fill: #d4af37; }
 [data-theme="marbre"] .etape__carte p { color: var(--fg); }
+
+/* Bouton de thème bien visible : pilule avec texte */
+.nav__theme {
+  width: auto;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border-color: var(--gold);
+  color: var(--gold-light);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nav__theme span { font-size: 1rem; }
+.nav__theme:hover { background: rgba(212, 175, 55, 0.15); }
+@media (min-width: 1301px) and (max-width: 1420px) { .nav__liens { gap: 0.8rem; font-size: 0.93rem; } }
+.nav__theme { display: inline-flex; align-items: center; gap: 0.35rem; }
+@media (max-width: 520px) {
+  .nav { gap: 0.4rem; }
+  .nav__theme { padding: 0; width: 2.4rem; justify-content: center; }
+  .nav__theme-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

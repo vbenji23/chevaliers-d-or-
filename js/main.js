@@ -269,7 +269,9 @@ function boutonTheme() {
   b.type = "button";
   const maj = () => {
     const marbre = document.documentElement.dataset.theme === "marbre";
-    b.textContent = marbre ? "☾" : "☀";
+    b.innerHTML = marbre
+      ? `<span aria-hidden="true">☾</span><span class="nav__theme-texte">Sombre</span>`
+      : `<span aria-hidden="true">☀</span><span class="nav__theme-texte">Clair</span>`;
     b.setAttribute("aria-label", marbre ? "Passer au thème nuit étoilée" : "Passer au thème marbre (clair)");
     b.title = b.getAttribute("aria-label");
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", marbre ? "#efe9dc" : "#070b1c");

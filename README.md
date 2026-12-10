@@ -13,7 +13,7 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 - **Les Chevaliers de Bronze** : Seiya, Shiryu, Hyoga, Shun et Ikki — maître, lieu d'entraînement, techniques et liens vers les Chevaliers d'Or qu'ils ont affrontés (`bronzes.html#hyoga` ouvre directement la fiche).
 - **Recherche rapide** : `Ctrl + K` (ou `/`) sur n'importe quelle page pour trouver un chevalier, une technique ou une page, au clavier.
 - **Lecture à voix haute** : bouton « Écouter » sur les fiches des Ors et des Bronzes (synthèse vocale du navigateur, en français).
-- **Thème clair « marbre »** : bouton ☀ / ☾ dans le menu, choix mémorisé, sans flash au chargement.
+- **Thème clair « marbre »** : bouton « ☀ Clair / ☾ Sombre » dans le menu, choix mémorisé, thème de l’appareil utilisé par défaut, sans flash au chargement.
 - **Carte à collectionner** : télécharge la carte PNG d'un Chevalier d'Or (symbole, stats, technique phare), depuis sa fiche ou le résultat de « Ton Chevalier ».
 - **Carte du Sanctuaire** : la montagne et ses douze temples en SVG, cliquables (ou au clavier), avec le combat de chaque maison ; le bouton « Lancer l'ascension » fait grimper le cosmos des Bronzes jusqu'au palais du Grand Pope.
 - **Question du jour** (accueil) : la même pour tout le monde chaque jour, avec une série de bonnes réponses d'affilée.

@@ -1,9 +1,10 @@
 // Service worker : le site reste consultable hors ligne une fois visité
-const VERSION = "sanctuaire-v5";
+const VERSION = "sanctuaire-v6";
 const FICHIERS = [
   "./", "index.html", "chronologie.html", "quiz.html", "memoire.html", "duel.html",
   "ton-chevalier.html", "trophees.html", "sanctuaire.html", "bronzes.html", "404.html",
-  "css/style.css", "js/data.js", "js/main.js", "js/activites.js", "js/duel.js", "js/sanctuaire.js", "js/bronzes.js",
+  "css/style.css?v=6", "js/data.js?v=6", "js/main.js?v=6", "js/activites.js?v=6", "js/duel.js?v=6",
+  "js/sanctuaire.js?v=6", "js/bronzes.js?v=6",
   "favicon.svg", "manifest.webmanifest", "icons/icone-192.png", "icons/icone-512.png",
 ];
 
@@ -25,7 +26,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    // « no-cache » : on revérifie toujours auprès du serveur (pas de vieux fichier du cache HTTP)
+    fetch(req, { cache: "no-cache" })
       .then((rep) => {
         if (rep.ok) {
           const copie = rep.clone();
