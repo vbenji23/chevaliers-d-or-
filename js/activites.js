@@ -25,6 +25,23 @@ function genererQuestions() {
   const autres = (c, champ) => melanger(CHEVALIERS.filter((x) => x !== c)).slice(0, 3).map(champ);
   const q = [];
 
+  // Questions sur les Chevaliers de Bronze
+  for (const b of BRONZES) {
+    const autresB = (champ) => melanger(BRONZES.filter((x) => x !== b)).slice(0, 3).map(champ);
+    q.push({
+      question: `Quelle est la constellation de ${b.nom} ?`,
+      bonne: b.constellation,
+      choix: [b.constellation, ...autresB((x) => x.constellation)],
+      info: `${b.nom} est le Chevalier de Bronze ${b.de}${b.de.endsWith("'") ? "" : " "}${b.constellation}.`,
+    });
+    q.push({
+      question: `Où ${b.nom} s'est-il entraîné ?`,
+      bonne: b.lieu,
+      choix: [b.lieu, ...autresB((x) => x.lieu)],
+      info: `Lieu d'entraînement de ${b.nom} : ${b.lieu}.`,
+    });
+  }
+
   for (const c of CHEVALIERS) {
     q.push({
       question: `Qui garde la Maison ${c.de} ${c.signe} ?`,
@@ -437,7 +454,9 @@ function afficherFiche(cible, c, intro) {
       <p class="detail__alias">${c.alias} — Maison ${c.de} ${c.signe}</p>
       <p>${c.description}</p>
       <ul class="fiche__tech">${c.techniques.map((t) => `<li class="carte__tech">${t}</li>`).join("")}</ul>
+      <button class="btn btn--discret" type="button">▣ Télécharger ma carte</button>
     </div>`;
+  cible.querySelector(".fiche button").addEventListener("click", () => telechargerCarte(c));
 }
 
 function quelChevalier() {

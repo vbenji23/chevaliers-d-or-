@@ -22,6 +22,7 @@
     <a class="nav__logo" href="index.html">SANCTUAIRE</a>
     <div class="nav__liens">
       <a href="index.html" aria-current="page">Les Chevaliers</a>
+      <a href="bronzes.html">Les Bronzes</a>
       <a href="chronologie.html">Les Douze Maisons</a>
       <a href="sanctuaire.html">Carte</a>
       <a href="quiz.html">Quiz</a>
@@ -71,7 +72,8 @@
       <a class="activite" href="memoire.html"><span class="activite__icone" aria-hidden="true">♈︎</span><h3>Le Mémoire</h3><p>Retrouve les paires de signes en trois niveaux de difficulté.</p></a>
       <a class="activite" href="ton-chevalier.html"><span class="activite__icone" aria-hidden="true">☉</span><h3>Ton Chevalier</h3><p>Ta date de naissance ou un test de personnalité choisit ton gardien.</p></a>
       <a class="activite" href="duel.html"><span class="activite__icone" aria-hidden="true">⚔</span><h3>Le Duel</h3><p>Oppose deux Chevaliers d'Or et compare leurs cosmos.</p></a>
-      <a class="activite" href="trophees.html"><span class="activite__icone" aria-hidden="true">♛</span><h3>Les Trophées</h3><p>Douze trophées à débloquer en explorant tout le Sanctuaire.</p></a>
+      <a class="activite" href="trophees.html"><span class="activite__icone" aria-hidden="true">♛</span><h3>Les Trophées</h3><p>Quinze trophées à débloquer en explorant tout le Sanctuaire.</p></a>
+      <a class="activite" href="bronzes.html"><span class="activite__icone" aria-hidden="true">✧</span><h3>Les Bronzes</h3><p>Seiya et ses compagnons face aux gardiens d'or.</p></a>
       <a class="activite" href="sanctuaire.html"><span class="activite__icone" aria-hidden="true">▲</span><h3>La Carte</h3><p>Gravis la montagne du Sanctuaire, temple après temple.</p></a>
     </div>
   </section>
@@ -100,10 +102,13 @@
       <p class="detail__combat"></p>
       <div class="detail__pied">
         <button class="filtre detail__prec" type="button" aria-label="Maison précédente">← Précédent</button>
-        <a class="btn detail__duel" href="duel.html">⚔ Lancer un duel</a>
+        <span class="detail__actions">
+          <a class="btn detail__duel" href="duel.html">⚔ Duel</a>
+          <button class="btn btn--discret detail__carte" type="button">▣ Carte PNG</button>
+        </span>
         <button class="filtre detail__suiv" type="button" aria-label="Maison suivante">Suivant →</button>
       </div>
-      <p class="detail__note">Astuce : flèches ← → du clavier pour changer de maison. Statistiques de fan, purement indicatives.</p>
+      <p class="detail__note">Astuce : flèches ← → du clavier pour changer de maison, Ctrl + K pour chercher. Statistiques de fan, purement indicatives.</p>
     </div>
   </dialog>
 

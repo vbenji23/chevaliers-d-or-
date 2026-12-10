@@ -1,9 +1,9 @@
 // Service worker : le site reste consultable hors ligne une fois visité
-const VERSION = "sanctuaire-v3";
+const VERSION = "sanctuaire-v4";
 const FICHIERS = [
   "./", "index.html", "chronologie.html", "quiz.html", "memoire.html", "duel.html",
-  "ton-chevalier.html", "trophees.html", "sanctuaire.html", "404.html",
-  "css/style.css", "js/data.js", "js/main.js", "js/activites.js", "js/duel.js", "js/sanctuaire.js",
+  "ton-chevalier.html", "trophees.html", "sanctuaire.html", "bronzes.html", "404.html",
+  "css/style.css", "js/data.js", "js/main.js", "js/activites.js", "js/duel.js", "js/sanctuaire.js", "js/bronzes.js",
   "favicon.svg", "manifest.webmanifest", "icons/icone-192.png", "icons/icone-512.png",
 ];
 

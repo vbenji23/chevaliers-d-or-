@@ -10,11 +10,14 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 - **Fiche détaillée** : clic sur une carte → histoire, origine, techniques, radar de statistiques et rôle dans la Bataille du Sanctuaire. Navigation maison précédente / suivante (flèches du clavier) et **lien partageable** (`index.html#shaka` ouvre directement la fiche).
 - **Les Douze Maisons** : chronologie animée au défilement, avec l'horloge de feu circulaire dont les douze flammes s'éteignent maison après maison (elle reste visible sur le côté sur grand écran).
 - **Duel** : oppose deux Chevaliers d'Or, compare leurs statistiques (radar + jauges) et lance un combat en trois manches. En cas d'égalité… la Guerre des Mille Jours. Lien partageable : `duel.html#camus-milo`.
+- **Les Chevaliers de Bronze** : Seiya, Shiryu, Hyoga, Shun et Ikki — maître, lieu d'entraînement, techniques et liens vers les Chevaliers d'Or qu'ils ont affrontés (`bronzes.html#hyoga` ouvre directement la fiche).
+- **Recherche rapide** : `Ctrl + K` (ou `/`) sur n'importe quelle page pour trouver un chevalier, une technique ou une page, au clavier.
+- **Carte à collectionner** : télécharge la carte PNG d'un Chevalier d'Or (symbole, stats, technique phare), depuis sa fiche ou le résultat de « Ton Chevalier ».
 - **Carte du Sanctuaire** : la montagne et ses douze temples en SVG, cliquables (ou au clavier), avec le combat de chaque maison ; le bouton « Lancer l'ascension » fait grimper le cosmos des Bronzes jusqu'au palais du Grand Pope.
 - **Question du jour** (accueil) : la même pour tout le monde chaque jour, avec une série de bonnes réponses d'affilée.
-- **Quiz** : 10 questions tirées au hasard parmi plus de 70, mode **classique** ou **contre la montre** (15 s par question), réponses au clavier (touches 1 à 4), récapitulatif des erreurs, avec correction, rang final (d'Apprenti à Grand Pope) et meilleur score enregistré.
+- **Quiz** : 10 questions tirées au hasard parmi plus de 80, mode **classique** ou **contre la montre** (15 s par question), réponses au clavier (touches 1 à 4), récapitulatif des erreurs, avec correction, rang final (d'Apprenti à Grand Pope) et meilleur score enregistré.
 - **Jeu de mémoire** : retrouve les paires de signes, 3 niveaux (4, 6 ou 12 paires), chrono, compteur de coups et record par niveau.
-- **Trophées** : 12 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi et remise à zéro.
+- **Trophées** : 15 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi et remise à zéro.
 - **Quel Chevalier d'Or es-tu ?** : par ta date de naissance ou par un test de personnalité en 6 questions.
 - Ciel étoilé animé (canvas), roue du zodiaque, couleur par élément sur les cartes, bouton « retour en haut », menu burger sur mobile, **effets sonores** synthétisés (Web Audio, désactivés par défaut, bouton 🔇/🔊), favicon, page 404 thématique, **site installable et consultable hors ligne** (manifest + service worker), design responsive (mobile) et respect du réglage « réduire les animations ».
 
@@ -22,6 +25,7 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 
 ```
 ├── index.html          # Accueil + grille des chevaliers
+├── bronzes.html        # Les cinq Chevaliers de Bronze
 ├── chronologie.html    # Bataille des Douze Maisons
 ├── sanctuaire.html     # Carte interactive du Sanctuaire
 ├── quiz.html           # Quiz
@@ -35,11 +39,12 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 ├── manifest.webmanifest
 ├── sw.js               # Service worker (mode hors ligne)
 ├── css/style.css       # Styles communs
-├── js/data.js          # Données des 12 chevaliers (+ statistiques de fan)
-├── js/main.js          # Étoiles, menu, trophées, radar, fiches, chronologie
-├── js/activites.js     # Quiz, mémoire, test de personnalité
+├── js/data.js          # Données des 12 Ors (+ stats de fan) et des 5 Bronzes
+├── js/main.js          # Étoiles, menu, recherche, trophées, radar, carte PNG, fiches, chronologie
+├── js/activites.js     # Quiz, question du jour, mémoire, test de personnalité
 ├── js/duel.js          # Comparaison et combat
 ├── js/sanctuaire.js    # Carte SVG et ascension
+├── js/bronzes.js       # Fiches des Bronzes
 ├── server.js           # Serveur Express (optionnel)
 └── package.json
 ```

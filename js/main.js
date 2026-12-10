@@ -64,6 +64,9 @@ const TROPHEES = [
   { id: "ton-chevalier", icone: "☉", titre: "Connais-toi toi-même", texte: "Découvrir ton Chevalier d'Or." },
   { id: "ascension", icone: "▲", titre: "L'ascension", texte: "Gravir les douze maisons sur la carte du Sanctuaire." },
   { id: "question-jour", icone: "☀", titre: "Fidèle du Sanctuaire", texte: "Bien répondre à la question du jour." },
+  { id: "cinq-bronzes", icone: "✧", titre: "Les cinq héros", texte: "Lire les fiches des cinq Chevaliers de Bronze." },
+  { id: "recherche", icone: "⌕", titre: "L'œil du Sanctuaire", texte: "Utiliser la recherche rapide (Ctrl + K)." },
+  { id: "carte", icone: "▣", titre: "Collectionneur", texte: "Télécharger la carte d'un Chevalier d'Or." },
 ];
 
 // ---------- Effets sonores (synthétisés, désactivés par défaut) ----------
@@ -168,9 +171,10 @@ function notifier(texte) {
     zone.className = "toasts";
     zone.setAttribute("role", "status");
     zone.setAttribute("aria-live", "polite");
-    // Au-dessus d'une fenêtre <dialog> ouverte si besoin
-    (document.querySelector("dialog[open]") || document.body).appendChild(zone);
   }
+  // Dans la fenêtre <dialog> ouverte s'il y en a une, sinon elle serait cachée derrière
+  const parent = document.querySelector("dialog[open]") || document.body;
+  if (zone.parentNode !== parent) parent.appendChild(zone);
   const t = document.createElement("a");
   t.className = "toast";
   t.href = "trophees.html";
@@ -211,6 +215,207 @@ function pageTrophees() {
     afficher();
   });
   afficher();
+}
+
+
+// ---------- Recherche rapide (Ctrl + K ou « / ») ----------
+const sansAccents = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function indexRecherche() {
+  const items = [
+    ["Les Chevaliers d'Or", "Page", "index.html"],
+    ["Les Chevaliers de Bronze", "Page", "bronzes.html"],
+    ["Les Douze Maisons (chronologie)", "Page", "chronologie.html"],
+    ["Carte du Sanctuaire", "Page", "sanctuaire.html"],
+    ["Quiz", "Jeu", "quiz.html"],
+    ["Jeu de mémoire", "Jeu", "memoire.html"],
+    ["Duel", "Jeu", "duel.html"],
+    ["Quel Chevalier d'Or es-tu ?", "Jeu", "ton-chevalier.html"],
+    ["Trophées", "Page", "trophees.html"],
+  ].map(([titre, type, url]) => ({ titre, type, url, mots: titre }));
+  for (const c of CHEVALIERS) {
+    items.push({
+      titre: `${symboleTexte(c.symbole)} ${c.nom}`, type: `Or · ${c.signe}`, url: `index.html#${c.slug}`,
+      mots: `${c.nom} ${c.signe} ${c.alias} ${c.origine} ${c.element}`,
+    });
+    for (const t of c.techniques) items.push({ titre: t, type: `Technique de ${c.nom}`, url: `index.html#${c.slug}`, mots: `${t} ${c.nom}` });
+  }
+  if (typeof BRONZES !== "undefined") {
+    for (const b of BRONZES) {
+      items.push({ titre: b.nom, type: `Bronze · ${b.constellation}`, url: `bronzes.html#${b.id}`, mots: `${b.nom} ${b.constellation} ${b.maitre} ${b.lieu}` });
+      for (const t of b.techniques) items.push({ titre: t, type: `Technique de ${b.nom}`, url: `bronzes.html#${b.id}`, mots: `${t} ${b.nom}` });
+    }
+  }
+  for (const it of items) it.cle = sansAccents(it.mots);
+  return items;
+}
+
+function rechercheRapide() {
+  const nav = document.querySelector(".nav");
+  if (!nav || typeof CHEVALIERS === "undefined") return;
+  const items = indexRecherche();
+  // Les liens sont relatifs à la racine du site (utile pour la page 404)
+  const racine = document.querySelector('link[rel="manifest"]');
+  const base = racine ? new URL(".", racine.href).href : "";
+
+  const fen = document.createElement("dialog");
+  fen.className = "recherche";
+  fen.setAttribute("aria-label", "Recherche rapide");
+  fen.innerHTML = `
+    <div class="recherche__boite">
+      <input type="search" placeholder="Chercher un chevalier, une technique, une page…" aria-label="Rechercher" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="recherche-liste">
+      <ul id="recherche-liste" role="listbox"></ul>
+      <p class="recherche__aide"><kbd>↑</kbd><kbd>↓</kbd> naviguer · <kbd>Entrée</kbd> ouvrir · <kbd>Échap</kbd> fermer</p>
+    </div>`;
+  document.body.appendChild(fen);
+  const champ = fen.querySelector("input");
+  const liste = fen.querySelector("ul");
+  let resultats = [], choisi = 0;
+
+  function afficher() {
+    const mots = sansAccents(champ.value.trim()).split(/\s+/).filter(Boolean);
+    resultats = (mots.length ? items.filter((it) => mots.every((m) => it.cle.includes(m))) : items.slice(0, 9)).slice(0, 9);
+    choisi = 0;
+    liste.innerHTML = resultats.length
+      ? resultats.map((r, i) => `
+          <li role="option" id="rr-${i}" aria-selected="${i === choisi}">
+            <a href="${base + r.url}"><span>${echapper(r.titre)}</span><small>${echapper(r.type)}</small></a>
+          </li>`).join("")
+      : `<li class="recherche__vide">Aucun résultat… même Shaka n'a rien trouvé.</li>`;
+    majChoix();
+  }
+  function majChoix() {
+    liste.querySelectorAll("li[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === choisi));
+    champ.setAttribute("aria-activedescendant", resultats.length ? `rr-${choisi}` : "");
+    const actif = liste.querySelector('[aria-selected="true"]');
+    if (actif) actif.scrollIntoView({ block: "nearest" });
+  }
+  function ouvrir() {
+    if (fen.open) return;
+    champ.value = "";
+    afficher();
+    fen.showModal();
+    champ.focus();
+    trophees.debloquer("recherche");
+  }
+
+  champ.addEventListener("input", afficher);
+  champ.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); choisi = Math.min(choisi + 1, resultats.length - 1); majChoix(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); choisi = Math.max(choisi - 1, 0); majChoix(); }
+    if (e.key === "Enter" && resultats[choisi]) { e.preventDefault(); liste.querySelectorAll("a")[choisi].click(); }
+  });
+  // Même page avec une autre ancre : on recharge pour ouvrir la bonne fiche
+  liste.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    const url = new URL(a.href);
+    fen.close();
+    if (url.pathname === location.pathname && url.hash) {
+      e.preventDefault();
+      location.hash = url.hash;
+      location.reload();
+    }
+  });
+  fen.addEventListener("click", (e) => { if (e.target === fen) fen.close(); });
+
+  document.addEventListener("keydown", (e) => {
+    const saisie = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if ((e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !saisie)) {
+      e.preventDefault();
+      ouvrir();
+    }
+  });
+
+  const b = document.createElement("button");
+  b.className = "nav__son nav__chercher";
+  b.type = "button";
+  b.setAttribute("aria-label", "Recherche rapide (Ctrl + K)");
+  b.title = "Recherche rapide (Ctrl + K)";
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`;
+  b.addEventListener("click", ouvrir);
+  nav.insertBefore(b, nav.querySelector(".nav__son") || nav.querySelector(".nav__liens"));
+}
+
+// ---------- Carte à collectionner (PNG) ----------
+function telechargerCarte(c) {
+  const L = 600, H = 840;
+  const cv = document.createElement("canvas");
+  cv.width = L; cv.height = H;
+  const g = cv.getContext("2d");
+  const serif = document.fonts && document.fonts.check("20px Cinzel") ? "Cinzel" : "Georgia";
+
+  // Fond
+  const fond = g.createRadialGradient(L / 2, 220, 20, L / 2, 300, 620);
+  fond.addColorStop(0, "#1c2a5e");
+  fond.addColorStop(1, "#05081a");
+  g.fillStyle = fond;
+  g.fillRect(0, 0, L, H);
+  // Étoiles (tirage fixe par chevalier : même carte à chaque fois)
+  let graine = [...c.id].reduce((s, ch) => s * 31 + ch.charCodeAt(0), 7);
+  const alea = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = `rgba(255,255,255,${0.2 + alea() * 0.6})`;
+    g.beginPath(); g.arc(alea() * L, alea() * H, alea() * 1.6, 0, Math.PI * 2); g.fill();
+  }
+  // Cadre doré
+  const or = g.createLinearGradient(0, 0, L, H);
+  or.addColorStop(0, "#f5d97a"); or.addColorStop(0.5, "#d4af37"); or.addColorStop(1, "#8a6d1d");
+  g.strokeStyle = or; g.lineWidth = 10;
+  g.strokeRect(18, 18, L - 36, H - 36);
+  g.lineWidth = 1.5;
+  g.strokeRect(34, 34, L - 68, H - 68);
+
+  g.textAlign = "center";
+  g.fillStyle = "#d4af37";
+  g.font = `600 18px ${serif}`;
+  g.fillText(`MAISON ${c.maison} / 12 · ${c.element.toUpperCase()}`, L / 2, 84);
+  // Symbole
+  g.shadowColor = "rgba(245,217,122,0.8)"; g.shadowBlur = 30;
+  g.fillStyle = or;
+  g.font = `150px ${serif}`;
+  g.fillText(symboleTexte(c.symbole), L / 2, 260);
+  g.shadowBlur = 0;
+  // Nom
+  g.fillStyle = "#f4f1e8";
+  g.font = `700 54px ${serif}`;
+  g.fillText(c.nom, L / 2, 350);
+  g.fillStyle = "#9aa3b8";
+  g.font = "italic 22px Georgia";
+  g.fillText(`${c.alias} — Maison ${c.de} ${c.signe}`, L / 2, 390);
+
+  // Statistiques
+  STATS.forEach(([k, label], i) => {
+    const y = 450 + i * 44;
+    g.textAlign = "left"; g.fillStyle = "#9aa3b8"; g.font = "18px system-ui, sans-serif";
+    g.fillText(label, 80, y + 6);
+    g.fillStyle = "rgba(255,255,255,0.1)";
+    g.fillRect(210, y - 6, 260, 14);
+    g.fillStyle = or;
+    g.fillRect(210, y - 6, 26 * c.stats[k], 14);
+    g.textAlign = "right"; g.fillStyle = "#f4f1e8"; g.font = "700 18px system-ui, sans-serif";
+    g.fillText(String(c.stats[k]), 520, y + 6);
+  });
+
+  // Technique phare
+  g.textAlign = "center";
+  g.fillStyle = "#f5d97a";
+  g.font = `600 22px ${serif}`;
+  g.fillText(`« ${c.techniques[0]} »`, L / 2, 710);
+  g.fillStyle = "#6b7488";
+  g.font = "14px system-ui, sans-serif";
+  g.fillText("Les Chevaliers d'Or · site de fan non officiel · stats de fan", L / 2, 780);
+
+  cv.toBlob((blob) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `carte-${c.slug}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    trophees.debloquer("carte");
+  }, "image/png");
 }
 
 // ---------- Menu mobile (toutes les pages) ----------
@@ -361,6 +566,7 @@ function grilleChevaliers() {
     ouvrir(CHEVALIERS[(i + pas + CHEVALIERS.length) % CHEVALIERS.length]);
   }
   dialog.querySelector(".detail__prec").addEventListener("click", () => voisin(-1));
+  dialog.querySelector(".detail__carte").addEventListener("click", () => telechargerCarte(actuel));
   dialog.querySelector(".detail__suiv").addEventListener("click", () => voisin(1));
   dialog.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") voisin(-1);
@@ -462,6 +668,7 @@ document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
   menuMobile();
   boutonSon();
+  rechercheRapide();
   boutonHaut();
   pageTrophees();
   serviceWorker();

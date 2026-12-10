@@ -793,9 +793,9 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
   .horloge__cadran b { font-size: 1.7rem; }
 }
 
-/* Menu burger (mobile) */
+/* Menu burger (mobile et écrans moyens : 9 liens ne tiennent plus) */
 .nav__burger { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 1180px) {
   .nav { flex-direction: row; flex-wrap: wrap; }
   .nav__burger {
     display: grid;
@@ -838,8 +838,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 .nav__liens { order: 2; }
 .nav__son[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.35); }
 .nav__son:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
-@media (min-width: 721px) { .nav__son { margin-left: 0; } }
-@media (max-width: 720px) {
+@media (min-width: 1181px) { .nav__son { margin-left: 0; } }
+@media (max-width: 1180px) {
   .nav__burger { order: 4; }
   .nav__liens { order: 5; }
 }
@@ -887,3 +887,129 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 .temple--palais .temple__nom { font-size: 22px; }
 .temple__fond { fill: #0b1229; }
 .temple--actif .temple__fond, .temple--franchi .temple__fond { fill: #2a2410; }
+
+/* ============================================================
+   Vague 4 : Bronzes, recherche rapide, carte PNG
+   ============================================================ */
+.nav { gap: 0.6rem; }
+.nav__liens { gap: 1.1rem; }
+.nav__chercher { font-size: 1.2rem; color: var(--gold); }
+@media (min-width: 1181px) { .nav__chercher { margin-left: 0; } .nav__liens { order: 1; margin-left: auto; } }
+@media (max-width: 1180px) { .nav__chercher { margin-left: auto; } .nav__son:not(.nav__chercher) { margin-left: 0; } }
+.nav__burger { margin-left: 0; }
+
+.detail__actions { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+
+/* Bronzes */
+.bronzes { display: grid; gap: 1rem; max-width: 860px; margin: 0 auto; }
+.bronze {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(205, 127, 50, 0.1), rgba(255, 255, 255, 0.02) 60%);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.bronze[open] { border-color: #cd7f32; box-shadow: 0 10px 40px rgba(205, 127, 50, 0.15); }
+.bronze summary {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+.bronze summary::-webkit-details-marker { display: none; }
+.bronze summary:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -4px; border-radius: var(--radius); }
+.bronze__embleme {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  border: 2px solid #cd7f32;
+  color: #e8a86a;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(205, 127, 50, 0.35);
+}
+.bronze__titre { flex: 1; display: grid; }
+.bronze__titre b { font-family: var(--serif); font-size: 1.4rem; color: var(--fg); }
+.bronze__titre small { color: #e8a86a; letter-spacing: 0.05em; }
+.bronze__ouvrir { font-size: 1.6rem; color: var(--muted); transition: transform 0.3s; }
+.bronze[open] .bronze__ouvrir { transform: rotate(45deg); color: #e8a86a; }
+.bronze__corps { padding: 0 1.4rem 1.4rem 6rem; animation: apparait 0.35s ease-out; }
+.bronze__corps p { margin-top: 0; }
+.bronze__corps h4 { font-family: var(--serif); color: var(--gold); margin: 1.2rem 0 0.6rem; }
+.bronze__corps .fiche__tech { justify-content: flex-start; }
+.bronze__infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin: 1rem 0 0; }
+.bronze__infos div { padding: 0.7rem 0.9rem; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.bronze__infos dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: #e8a86a; }
+.bronze__infos dd { margin: 0.2rem 0 0; }
+.bronze__ors { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bronze__ors a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--fg);
+  transition: border-color 0.2s, background 0.2s;
+}
+.bronze__ors a:hover, .bronze__ors a:focus-visible { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); }
+.bronze__ors span { color: var(--gold); }
+.bronze__ors small { color: var(--muted); }
+@media (max-width: 560px) { .bronze__corps { padding-left: 1.4rem; } }
+
+/* Recherche rapide */
+.recherche {
+  width: min(620px, 94vw);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--fg);
+  box-shadow: 0 0 60px rgba(212, 175, 55, 0.25);
+}
+.recherche__boite { padding: 0.8rem; }
+.recherche input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.05rem;
+}
+.recherche input:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+.recherche ul { list-style: none; padding: 0; margin: 0.6rem 0 0; max-height: 50vh; overflow-y: auto; }
+.recherche li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.recherche li a small { color: var(--muted); white-space: nowrap; }
+.recherche li[aria-selected="true"] a, .recherche li a:hover { background: rgba(212, 175, 55, 0.15); }
+.recherche li[aria-selected="true"] a small { color: var(--gold-light); }
+.recherche__vide { padding: 1rem; color: var(--muted); text-align: center; }
+.recherche__aide { margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--muted); text-align: center; }
+kbd {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  margin: 0 0.15rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+}
+.fiche .btn--discret { margin-top: 1rem; }
+.nav__chercher { display: inline-grid; place-items: center; }

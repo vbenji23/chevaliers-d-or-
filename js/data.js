@@ -131,3 +131,42 @@ const STATS = [
 
 // Petit utilitaire : échapper du texte avant de l'insérer en HTML
 const echapper = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- Les cinq Chevaliers de Bronze héros de la Bataille du Sanctuaire ----------
+const BRONZES = [
+  {
+    id: "seiya", nom: "Seiya", constellation: "Pégase", de: "de", lettre: "P",
+    maitre: "Marin de l'Aigle", lieu: "Le Sanctuaire (Grèce)",
+    description: "Têtu, impulsif et increvable, il se relève toujours. Son armure de Pégase et sa loyauté envers Athéna en font le fer de lance des Bronzes.",
+    techniques: ["Météores de Pégase (Pegasus Ryū Sei Ken)", "Comète de Pégase (Pegasus Sui Sei Ken)", "Pegasus Rolling Crash"],
+    adversaires: ["taureau", "lion", "gemeaux"],
+  },
+  {
+    id: "shiryu", nom: "Shiryu", constellation: "Dragon", de: "du", lettre: "D",
+    maitre: "Dohko, le Vieux Maître", lieu: "Les Cinq Pics de Rozan (Chine)",
+    description: "Calme et sage, il porte le bouclier le plus solide de tous les Bronzes. Il n'hésite jamais à se sacrifier pour ses amis.",
+    techniques: ["Colère du Dragon (Rozan Shō Ryū Ha)", "Ultime Dragon (Rozan Kō Ryū Ha)"],
+    adversaires: ["cancer", "capricorne"],
+  },
+  {
+    id: "hyoga", nom: "Hyoga", constellation: "Cygne", de: "du", lettre: "C",
+    maitre: "Camus du Verseau (et le Chevalier du Cristal)", lieu: "La Sibérie orientale",
+    description: "Froid en apparence, hanté par le souvenir de sa mère, il maîtrise la glace et cherche à atteindre le zéro absolu.",
+    techniques: ["Poussière de Diamant (Diamond Dust)", "Tonnerre de l'Aube (Kholodnyi Smerch)", "Exécution de l'Aurore (Aurora Execution)"],
+    adversaires: ["scorpion", "verseau"],
+  },
+  {
+    id: "shun", nom: "Shun", constellation: "Andromède", de: "d'", lettre: "A",
+    maitre: "Albior de Céphée", lieu: "L'île d'Andromède",
+    description: "Le plus doux des Bronzes, qui déteste se battre. Ses chaînes le protègent, mais quand il libère son cosmos, sa puissance est redoutable.",
+    techniques: ["Chaîne Nébulaire (Nebula Chain)", "Onde Tonnerre (Thunder Wave)", "Tempête Nébulaire (Nebula Storm)"],
+    adversaires: ["poissons"],
+  },
+  {
+    id: "ikki", nom: "Ikki", constellation: "Phénix", de: "du", lettre: "Φ",
+    maitre: "Guilty", lieu: "L'île de la Reine Morte",
+    description: "Frère aîné de Shun, solitaire et farouche. Comme l'oiseau de légende, il renaît toujours de ses cendres et arrive au moment décisif.",
+    techniques: ["Ailes du Phénix (Hō Yoku Ten Shō)", "Illusion du Phénix (Hō Ō Genma Ken)"],
+    adversaires: ["vierge"],
+  },
+];

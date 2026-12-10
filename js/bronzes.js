@@ -1,0 +1,62 @@
+// ============================================================
+//  Page des Chevaliers de Bronze
+//  (utilise BRONZES, CHEVALIERS, echapper, symboleTexte, trophees, son)
+// ============================================================
+
+function pageBronzes() {
+  const zone = document.getElementById("bronzes");
+  if (!zone) return;
+
+  const lus = () => {
+    try { return new Set(JSON.parse(localStorage.getItem("bronzes-lus")) || []); } catch { return new Set(); }
+  };
+
+  for (const b of BRONZES) {
+    const ors = b.adversaires.map((id) => CHEVALIERS.find((c) => c.id === id));
+    const art = document.createElement("details");
+    art.className = "bronze";
+    art.id = b.id;
+    art.innerHTML = `
+      <summary>
+        <span class="bronze__embleme" aria-hidden="true">${echapper(b.lettre)}</span>
+        <span class="bronze__titre">
+          <b>${echapper(b.nom)}</b>
+          <small>Chevalier de Bronze ${echapper(b.de)}${b.de.endsWith("'") ? "" : " "}${echapper(b.constellation)}</small>
+        </span>
+        <span class="bronze__ouvrir" aria-hidden="true">+</span>
+      </summary>
+      <div class="bronze__corps">
+        <p>${echapper(b.description)}</p>
+        <dl class="bronze__infos">
+          <div><dt>Maître</dt><dd>${echapper(b.maitre)}</dd></div>
+          <div><dt>Entraînement</dt><dd>${echapper(b.lieu)}</dd></div>
+        </dl>
+        <h4>Techniques</h4>
+        <ul class="fiche__tech">${b.techniques.map((t) => `<li class="carte__tech">${echapper(t)}</li>`).join("")}</ul>
+        <h4>Face aux Chevaliers d'Or</h4>
+        <ul class="bronze__ors">
+          ${ors.map((c) => `<li><a href="index.html#${c.slug}"><span aria-hidden="true">${symboleTexte(c.symbole)}</span> ${echapper(c.nom)} <small>${echapper(c.signe)}</small></a></li>`).join("")}
+        </ul>
+      </div>`;
+
+    art.addEventListener("toggle", () => {
+      if (!art.open) return;
+      son.jouer("clic");
+      history.replaceState(null, "", `#${b.id}`);
+      const vus = lus();
+      vus.add(b.id);
+      try { localStorage.setItem("bronzes-lus", JSON.stringify([...vus])); } catch { /* ignoré */ }
+      if (vus.size >= BRONZES.length) trophees.debloquer("cinq-bronzes");
+    });
+    zone.appendChild(art);
+  }
+
+  // Lien direct : bronzes.html#shiryu ouvre la bonne fiche
+  const cible = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (cible && cible.classList.contains("bronze")) {
+    cible.open = true;
+    cible.scrollIntoView({ block: "center" });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", pageBronzes);
