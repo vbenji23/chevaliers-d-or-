@@ -260,34 +260,6 @@ function pageTrophees() {
 
 
 
-// ---------- Thème clair « marbre » ----------
-function boutonTheme() {
-  const nav = document.querySelector(".nav");
-  if (!nav) return;
-  const b = document.createElement("button");
-  b.className = "nav__son nav__theme";
-  b.type = "button";
-  const maj = () => {
-    const marbre = document.documentElement.dataset.theme === "marbre";
-    b.innerHTML = marbre
-      ? `<span aria-hidden="true">☾</span><span class="nav__theme-texte">Sombre</span>`
-      : `<span aria-hidden="true">☀</span><span class="nav__theme-texte">Clair</span>`;
-    b.setAttribute("aria-label", marbre ? "Passer au thème nuit étoilée" : "Passer au thème marbre (clair)");
-    b.title = b.getAttribute("aria-label");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", marbre ? "#efe9dc" : "#070b1c");
-  };
-  b.addEventListener("click", () => {
-    const marbre = document.documentElement.dataset.theme !== "marbre";
-    if (marbre) document.documentElement.dataset.theme = "marbre";
-    else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem("theme", marbre ? "marbre" : "nuit"); } catch { /* ignoré */ }
-    son.jouer("clic");
-    maj();
-  });
-  maj();
-  nav.insertBefore(b, nav.querySelector(".nav__son") || nav.querySelector(".nav__liens"));
-}
-
 // ---------- Lecture à voix haute (synthèse vocale du navigateur) ----------
 function lireAVoix(texte, bouton) {
   if (!("speechSynthesis" in window)) return;
@@ -776,7 +748,8 @@ document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
   menuMobile();
   boutonSon();
-  boutonTheme();
+  // Le thème clair a été retiré : on efface un éventuel ancien choix
+  try { localStorage.removeItem("theme"); } catch { /* ignoré */ }
   rechercheRapide();
   boutonHaut();
   pageTrophees();
