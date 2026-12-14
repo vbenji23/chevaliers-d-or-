@@ -26,7 +26,7 @@ Site de fan consacré aux douze Chevaliers d'Or du Sanctuaire, tirés de la sér
 - **Jeu de mémoire** : 2 modes (paires de signes, ou associer chaque chevalier à sa technique), 3 niveaux (4, 6 ou 12 paires), chrono, compteur de coups et record par niveau et par mode.
 - **Trophées** : 24 trophées à débloquer sur tout le site (notification à chaque déblocage), page de suivi avec **rang du joueur** (Apprenti → Bronze → Argent → Or → Grand Pope), statistiques et records, remise à zéro.
 - **Quel Chevalier d'Or es-tu ?** : par ta date de naissance ou par un test de personnalité en 6 questions.
-- Ciel étoilé animé (canvas), roue du zodiaque, couleur par élément sur les cartes, bouton « retour en haut », menu burger sur mobile, **effets sonores** synthétisés (Web Audio, désactivés par défaut, bouton 🔇/🔊), favicon, page 404 thématique, **site installable et consultable hors ligne** (manifest + service worker), design responsive (mobile) et respect du réglage « réduire les animations ».
+- Ciel étoilé animé (canvas), roue du zodiaque, couleur par élément sur les cartes, bouton « retour en haut », menu avec sous-menu « Jeux » (burger sur mobile), **effets sonores** synthétisés (Web Audio, désactivés par défaut, bouton 🔇/🔊), favicon, page 404 thématique, **site installable et consultable hors ligne** (manifest + service worker), design responsive (mobile) et respect du réglage « réduire les animations ».
 - **Accessibilité** : audit automatique axe-core sur les 13 pages, 0 problème détecté (repères, ordre des titres, noms accessibles, navigation complète au clavier).
 
 ## 🗂️ Structure

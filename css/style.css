@@ -795,7 +795,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 
 /* Menu burger (mobile et écrans moyens : 9 liens ne tiennent plus) */
 .nav__burger { display: none; }
-@media (max-width: 1300px) {
+@media (max-width: 900px) {
   .nav { flex-direction: row; flex-wrap: wrap; }
   .nav__burger {
     display: grid;
@@ -838,8 +838,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 .nav__liens { order: 2; }
 .nav__son[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.35); }
 .nav__son:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
-@media (min-width: 1301px) { .nav__son { margin-left: 0; } }
-@media (max-width: 1300px) {
+@media (min-width: 901px) { .nav__son { margin-left: 0; } }
+@media (max-width: 900px) {
   .nav__burger { order: 4; }
   .nav__liens { order: 5; }
 }
@@ -894,8 +894,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 600; }
 .nav { gap: 0.6rem; }
 .nav__liens { gap: 1.1rem; }
 .nav__chercher { font-size: 1.2rem; color: var(--gold); }
-@media (min-width: 1301px) { .nav__chercher { margin-left: 0; } .nav__liens { order: 1; margin-left: auto; } }
-@media (max-width: 1300px) { .nav__chercher { margin-left: auto; } .nav__son:not(.nav__chercher) { margin-left: 0; } }
+@media (min-width: 901px) { .nav__chercher { margin-left: 0; } .nav__liens { order: 1; margin-left: auto; } }
+@media (max-width: 900px) { .nav__chercher { margin-left: auto; } .nav__son:not(.nav__chercher) { margin-left: 0; } }
 .nav__burger { margin-left: 0; }
 
 .detail__actions { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
@@ -1033,7 +1033,7 @@ kbd {
 .profil__stats dd { margin: 0; font-weight: 600; text-align: right; }
 @media (max-width: 640px) { .profil { grid-template-columns: 1fr; } }
 
-@media (min-width: 1301px) and (max-width: 1420px) { .nav__liens { gap: 0.8rem; font-size: 0.93rem; } }
+@media (min-width: 901px) and (max-width: 1420px) { .nav__liens { gap: 0.8rem; font-size: 0.93rem; } }
 
 /* ============================================================
    Vague 6 : Argent, aventure
@@ -1231,3 +1231,46 @@ kbd {
 .avent__fait { color: #86efac; }
 .quiz__vie { margin: 0; color: #f87171; font-size: 1.3rem; text-shadow: 0 0 12px rgba(248, 113, 113, 0.6); }
 .quiz__modes { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+/* ============================================================
+   Menu : sous-menu « Jeux »
+   ============================================================ */
+.nav__groupe { position: relative; }
+.nav__jeux {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.nav__jeux span { font-size: 0.75em; transition: transform 0.2s; }
+.nav__jeux:hover, .nav__jeux--actif, .nav__groupe--ouvert .nav__jeux { color: var(--gold-light); }
+.nav__groupe--ouvert .nav__jeux span { transform: rotate(180deg); }
+.nav__jeux:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; border-radius: 4px; }
+.nav__sous { display: none; }
+.nav__groupe--ouvert .nav__sous { display: grid; }
+@media (min-width: 901px) {
+  .nav__sous {
+    position: absolute;
+    top: calc(100% + 0.9rem);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 230px;
+    padding: 0.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(10, 15, 36, 0.97);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    z-index: 60;
+  }
+  .nav__sous a { padding: 0.55rem 0.8rem; border-radius: 8px; white-space: nowrap; }
+  .nav__sous a:hover, .nav__sous a:focus-visible { background: rgba(212, 175, 55, 0.12); }
+}
+@media (max-width: 900px) {
+  .nav__jeux { width: 100%; justify-content: space-between; padding: 0.7rem 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .nav__sous { padding-left: 1rem; }
+}

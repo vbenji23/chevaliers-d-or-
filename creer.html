@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070b1c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Les Chevaliers d'Or">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <canvas id="etoiles" aria-hidden="true"></canvas>
@@ -25,10 +25,18 @@
       <a href="bronzes.html">Bronze &amp; Argent</a>
       <a href="chronologie.html">Les Douze Maisons</a>
       <a href="sanctuaire.html">Carte</a>
-      <a href="quiz.html">Quiz</a>
-      <a href="memoire.html">Mémoire</a>
-      <a href="duel.html">Duel</a>
-      <a href="ton-chevalier.html">Ton Chevalier</a>
+      <div class="nav__groupe">
+        <button class="nav__jeux nav__jeux--actif" type="button" aria-expanded="false" aria-controls="menu-jeux">Jeux <span aria-hidden="true">▾</span></button>
+        <div class="nav__sous" id="menu-jeux">
+          <a href="aventure.html">⌛ L'Aventure</a>
+          <a href="quiz.html">✎ Quiz</a>
+          <a href="memoire.html">◆ Mémoire</a>
+          <a href="duel.html">⚔ Duel &amp; Tournoi</a>
+          <a href="creer.html" aria-current="page">✦ Crée ton Chevalier</a>
+          <a href="ton-chevalier.html">☉ Ton Chevalier</a>
+          <a href="avent.html">❄ Calendrier de l'Avent</a>
+        </div>
+      </div>
       <a href="trophees.html">Trophées</a>
     </div>
   </nav>
@@ -89,9 +97,9 @@
     Site de fan non officiel. <em>Les Chevaliers du Zodiaque</em> (Saint Seiya) © Masami Kurumada / Toei Animation.
   </footer>
 
-  <script src="js/data.js?v=10"></script>
-  <script src="js/main.js?v=10"></script>
-  <script src="js/activites.js?v=10"></script>
-  <script src="js/creer.js?v=10"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/main.js?v=11"></script>
+  <script src="js/activites.js?v=11"></script>
+  <script src="js/creer.js?v=11"></script>
 </body>
 </html>

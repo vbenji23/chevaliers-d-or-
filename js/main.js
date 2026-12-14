@@ -549,6 +549,27 @@ function telechargerCarte(c) {
   }, "image/png");
 }
 
+// ---------- Sous-menu « Jeux » (toutes les pages) ----------
+function menuJeux() {
+  const bouton = document.querySelector(".nav__jeux");
+  if (!bouton) return;
+  const groupe = bouton.parentElement;
+  const sous = groupe.querySelector(".nav__sous");
+  const basculer = (ouvert) => {
+    bouton.setAttribute("aria-expanded", ouvert);
+    groupe.classList.toggle("nav__groupe--ouvert", ouvert);
+  };
+  bouton.addEventListener("click", () => basculer(bouton.getAttribute("aria-expanded") !== "true"));
+  // Fermer en cliquant ailleurs ou avec Échap
+  document.addEventListener("click", (e) => { if (!groupe.contains(e.target)) basculer(false); });
+  groupe.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && bouton.getAttribute("aria-expanded") === "true") { basculer(false); bouton.focus(); }
+  });
+  // Fermer quand le focus clavier quitte le sous-menu
+  groupe.addEventListener("focusout", (e) => { if (!groupe.contains(e.relatedTarget)) basculer(false); });
+  sous.hidden = false;
+}
+
 // ---------- Menu mobile (toutes les pages) ----------
 function menuMobile() {
   const nav = document.querySelector(".nav");
@@ -823,6 +844,7 @@ function chronologie() {
 document.addEventListener("DOMContentLoaded", () => {
   cielEtoile();
   menuMobile();
+  menuJeux();
   boutonSon();
   // Le thème clair a été retiré : on efface un éventuel ancien choix
   try { localStorage.removeItem("theme"); } catch { /* ignoré */ }
