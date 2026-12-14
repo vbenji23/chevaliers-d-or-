@@ -1088,3 +1088,65 @@ kbd {
 }
 .aventure__choix .choix small { color: var(--muted); font-weight: 400; }
 .titre-section { margin-top: 3.5rem !important; }
+
+/* ============================================================
+   Vague 7 : tournoi, quiz à deux, partage
+   ============================================================ */
+.tournoi { margin-top: 2.5rem; }
+.tournoi__pronostic { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: 1rem; }
+.tournoi__candidat {
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.tournoi__candidat span { color: var(--gold); }
+.tournoi__candidat:hover:not(:disabled) { border-color: var(--gold); }
+.tournoi__candidat[aria-checked="true"] { border-color: var(--gold); background: rgba(212, 175, 55, 0.2); color: var(--gold-light); font-weight: 600; }
+.tournoi__candidat:disabled { cursor: default; opacity: 0.7; }
+.tournoi__candidat:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.tournoi__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.tournoi__actions .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.tournoi__tableau { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-top: 1.8rem; text-align: left; align-items: stretch; }
+.tournoi__tour { display: flex; flex-direction: column; }
+/* Les matchs se répartissent sur toute la hauteur : chaque tour est centré entre ses deux matchs précédents */
+.tournoi__matchs { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 0.7rem; }
+.tournoi__tour h3 { margin: 0 0 0.2rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); text-align: center; font-family: var(--sans); }
+.tournoi__match { list-style: none; margin: 0; padding: 0; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; background: rgba(255, 255, 255, 0.03); font-size: 0.88rem; }
+.tournoi__match li { padding: 0.4rem 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s, background 0.3s; }
+.tournoi__match li + li { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.tournoi__gagne { color: var(--gold-light); font-weight: 700; background: rgba(212, 175, 55, 0.12); animation: apparait 0.35s ease-out; }
+.tournoi__perd { color: var(--muted); text-decoration: line-through; opacity: 0.6; }
+.tournoi__favori::after { content: " ★"; color: var(--gold); }
+.tournoi__vide { color: rgba(255, 255, 255, 0.25); }
+.tournoi__score { font-size: 0.72rem; color: var(--muted); text-align: right; }
+.tournoi__champion { display: grid; place-items: center; gap: 0.3rem; min-height: 7rem; border-radius: var(--radius); border: 1px dashed var(--line); color: var(--muted); font-size: 2rem; }
+.tournoi__champion--ok { border: 1px solid var(--gold); color: var(--gold); box-shadow: 0 0 30px rgba(212, 175, 55, 0.35); animation: apparait 0.5s ease-out; }
+.tournoi__champion b { font-size: 1.1rem; color: var(--fg); font-family: var(--serif); }
+#tournoi-resultat:not(:empty) { margin-top: 1.6rem; }
+@media (max-width: 760px) {
+  .tournoi__tableau { grid-template-columns: 1fr 1fr; }
+  .tournoi__tour:nth-child(3), .tournoi__tour:nth-child(4) { margin-top: 1.2rem; }
+}
+
+.btn--partage { margin-top: 0.4rem; }
+.quiz__joueurs { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.quiz__joueur { padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+.quiz__joueur--actif { border-color: var(--gold); color: var(--gold-light); font-weight: 600; box-shadow: 0 0 12px rgba(212, 175, 55, 0.3); }
+.quiz__noms { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 1rem auto 0; max-width: 460px; }
+.quiz__noms input {
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--fg);
+  font: inherit;
+}
+.quiz__noms input:focus-visible { outline: 2px solid var(--gold); }
+
+/* Texte réservé aux lecteurs d'écran */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

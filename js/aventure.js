@@ -211,6 +211,9 @@ function aventure() {
       </div>`;
     zone.querySelector('[data-action="rejouer"]').addEventListener("click", () => demarrer(etat.heros));
     zone.querySelector('[data-action="heros"]').addEventListener("click", accueil);
+    zone.querySelector(".resultat__boutons").appendChild(boutonPartage(victoire
+      ? `J'ai sauvé Athéna avec ${etat.heros.nom} : les douze maisons traversées avec ${heureTexte(DUREE_MAX - etat.heures)} d'avance !`
+      : `La dernière flamme s'est éteinte avant que ${etat.heros.nom} n'atteigne le Grand Pope… Tu feras mieux ?`));
   }
 
   // Raccourcis clavier 1, 2, 3 pour choisir

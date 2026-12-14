@@ -115,6 +115,7 @@ function quiz() {
   const NB = 10;
   const DUREE = 15; // secondes par question en mode contre la montre
   let questions, index, score, chrono, erreurs, minuteur, restant;
+  let joueurs = null; // mode à deux : [{ nom, score }, { nom, score }]
 
   // Écran d'accueil : choix du mode
   function accueil() {
@@ -134,14 +135,40 @@ function quiz() {
           <b>Contre la montre</b>
           <small>${DUREE} secondes par question. Record : ${recordChrono} / ${NB}</small>
         </button>
+        <button class="mode" type="button" data-mode="duo">
+          <span class="mode__icone" aria-hidden="true">⚔</span>
+          <b>À deux</b>
+          <small>Chacun son tour sur le même écran, 5 questions chacun.</small>
+        </button>
       </div>`;
     zone.querySelectorAll(".mode").forEach((b) =>
-      b.addEventListener("click", () => demarrer(b.dataset.mode === "chrono"))
+      b.addEventListener("click", () => (b.dataset.mode === "duo" ? choisirNoms() : demarrer(b.dataset.mode === "chrono")))
     );
   }
 
-  function demarrer(modeChrono) {
+  // Mode à deux : saisie des prénoms
+  function choisirNoms() {
+    const anciens = stock.lire("quiz-joueurs") || ["Joueur 1", "Joueur 2"];
+    zone.innerHTML = `
+      <h3 class="quiz__question">Qui s'affronte ?</h3>
+      <form class="quiz__noms">
+        <input name="j1" maxlength="20" required value="${echapper(anciens[0])}" aria-label="Prénom du joueur 1">
+        <input name="j2" maxlength="20" required value="${echapper(anciens[1])}" aria-label="Prénom du joueur 2">
+        <button class="btn" type="submit" style="grid-column: 1 / -1">⚔ Commencer</button>
+      </form>`;
+    const form = zone.querySelector("form");
+    form.j1.select();
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const noms = [form.j1.value.trim() || "Joueur 1", form.j2.value.trim() || "Joueur 2"];
+      stock.ecrire("quiz-joueurs", noms);
+      demarrer(false, noms);
+    });
+  }
+
+  function demarrer(modeChrono, noms = null) {
     chrono = modeChrono;
+    joueurs = noms ? noms.map((nom) => ({ nom, score: 0 })) : null;
     questions = melanger(genererQuestions()).slice(0, NB);
     index = 0;
     score = 0;
@@ -153,7 +180,8 @@ function quiz() {
     const q = questions[index];
     zone.innerHTML = `
       <div class="quiz__progression"><span style="width:${(index / NB) * 100}%"></span></div>
-      <p class="quiz__compteur">Question ${index + 1} / ${NB} · Score : ${score}${chrono ? ` · <span class="quiz__temps">${DUREE}s</span>` : ""}</p>
+      ${joueurs ? `<div class="quiz__joueurs">${joueurs.map((j, n) => `<span class="quiz__joueur${n === index % 2 ? " quiz__joueur--actif" : ""}">${echapper(j.nom)} : ${j.score}</span>`).join("")}</div>` : ""}
+      <p class="quiz__compteur">Question ${index + 1} / ${NB}${joueurs ? ` · À toi, ${echapper(joueurs[index % 2].nom)} !` : ` · Score : ${score}`}${chrono ? ` · <span class="quiz__temps">${DUREE}s</span>` : ""}</p>
       ${chrono ? `<div class="quiz__minuteur"><span></span></div>` : ""}
       <h3 class="quiz__question">${q.question}</h3>
       <div class="quiz__choix"></div>
@@ -204,6 +232,7 @@ function quiz() {
     const juste = choix === q.bonne;
     son.jouer(juste ? "bon" : "faux");
     if (juste) score++;
+    if (juste && joueurs) joueurs[index % 2].score++;
     else {
       if (bouton) bouton.classList.add("choix--faux");
       erreurs.push({ question: q.question, bonne: q.bonne, donnee: choix });
@@ -222,7 +251,29 @@ function quiz() {
     suivant.focus();
   }
 
+  function resultatDuo() {
+    const [j1, j2] = joueurs;
+    const egalite = j1.score === j2.score;
+    const g = j1.score > j2.score ? j1 : j2;
+    trophees.debloquer("duo");
+    son.jouer("victoire");
+    zone.innerHTML = `
+      <div class="resultat">
+        <p class="hero__sur-titre">Duel de savoir</p>
+        <h3>${egalite ? "Égalité parfaite !" : `${echapper(g.nom)} l'emporte !`}</h3>
+        <p class="resultat__score">${j1.score} – ${j2.score}</p>
+        <p>${egalite ? "Comme deux Chevaliers d'Or de même force : la Guerre des Mille Jours continue…" : `${echapper(g.nom)} mérite sa place au Sanctuaire.`}</p>
+        <div class="resultat__boutons">
+          <button class="btn" type="button" data-action="revanche">Revanche</button>
+          <button class="btn btn--discret" type="button" data-action="modes">Changer de mode</button>
+        </div>
+      </div>`;
+    zone.querySelector('[data-action="revanche"]').addEventListener("click", () => demarrer(false, joueurs.map((j) => j.nom)));
+    zone.querySelector('[data-action="modes"]').addEventListener("click", accueil);
+  }
+
   function resultat() {
+    if (joueurs) return resultatDuo();
     const cle = chrono ? "quiz-record-chrono" : "quiz-record";
     const ancien = stock.lire(cle) || 0;
     const record = Math.max(score, ancien);
@@ -265,6 +316,8 @@ function quiz() {
         </div>
       </div>`;
     zone.querySelector('[data-action="rejouer"]').addEventListener("click", () => demarrer(chrono));
+    zone.querySelector(".resultat__boutons").appendChild(boutonPartage(
+      `J'ai obtenu ${score}/${NB} au quiz des Chevaliers d'Or${chrono ? " (contre la montre)" : ""} : rang ${titre} ! Tu fais mieux ?`));
     zone.querySelector('[data-action="modes"]').addEventListener("click", accueil);
   }
 
@@ -322,11 +375,11 @@ function memoire() {
       carte.type = "button";
       carte.className = "memo" + (tech ? " memo--tech" : "");
       carte.dataset.id = c.id;
-      carte.setAttribute("aria-label", "Carte cachée");
+      // Nom lu par les lecteurs d'écran (texte masqué, mis à jour au retournement)
       const avant = tech
         ? `<span class="memo__face memo__avant"><b>${echapper(c.techniques[0])}</b><small>Technique</small></span>`
         : `<span class="memo__face memo__avant"><b>${symboleTexte(c.symbole)}</b><small>${c.nom}</small></span>`;
-      carte.innerHTML = `<span class="memo__face memo__dos" aria-hidden="true">✦</span>${avant}`;
+      carte.innerHTML = `<span class="sr-only memo__nom">Carte cachée</span><span class="memo__face memo__dos" aria-hidden="true">✦</span>${avant.replace('class="memo__face memo__avant"', 'class="memo__face memo__avant" aria-hidden="true"')}`;
       carte.dataset.label = tech ? `Technique ${c.techniques[0]}` : `${c.nom}, ${c.signe}`;
       carte.addEventListener("click", () => retourner(carte, c));
       plateau.appendChild(carte);
@@ -347,7 +400,7 @@ function memoire() {
 
     carte.classList.add("retournee");
     son.jouer("retourne");
-    carte.setAttribute("aria-label", carte.dataset.label);
+    carte.querySelector(".memo__nom").textContent = carte.dataset.label;
     retournees.push(carte);
     if (retournees.length < 2) return;
 
@@ -368,7 +421,7 @@ function memoire() {
       setTimeout(() => {
         for (const x of [a, b]) {
           x.classList.remove("retournee");
-          x.setAttribute("aria-label", "Carte cachée");
+          x.querySelector(".memo__nom").textContent = "Carte cachée";
         }
         retournees = [];
         bloque = false;
@@ -485,6 +538,7 @@ function afficherFiche(cible, c, intro) {
       <button class="btn btn--discret" type="button">▣ Télécharger ma carte</button>
     </div>`;
   cible.querySelector(".fiche button").addEventListener("click", () => telechargerCarte(c));
+  cible.querySelector(".fiche").appendChild(boutonPartage(`Mon Chevalier d'Or est ${c.nom} ${c.de} ${c.signe}, ${c.alias} ! Et toi ?`));
 }
 
 function quelChevalier() {

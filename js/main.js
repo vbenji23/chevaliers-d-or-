@@ -70,6 +70,8 @@ const TROPHEES = [
   { id: "memoire-tech", icone: "✺", titre: "Maître des techniques", texte: "Gagner le mémoire en mode Techniques (6 paires ou plus)." },
   { id: "athena-sauvee", icone: "♀", titre: "Athéna est sauvée", texte: "Gagner le mode aventure des douze maisons." },
   { id: "seul-contre-tous", icone: "⚡", titre: "Seul contre tous", texte: "Gagner l'aventure sans laisser un compagnon combattre à ta place." },
+  { id: "prophete", icone: "◎", titre: "Le Prophète", texte: "Deviner le vainqueur du Tournoi des Ors." },
+  { id: "duo", icone: "⚭", titre: "Frères d'armes", texte: "Terminer un quiz à deux joueurs." },
 ];
 
 // Rang du joueur selon le nombre de trophées
@@ -78,7 +80,7 @@ const RANGS = [
   [4, "Chevalier de Bronze", "Tu as gagné ta première armure."],
   [8, "Chevalier d'Argent", "Le Sanctuaire commence à te craindre."],
   [13, "Chevalier d'Or", "Tu gardes l'une des douze maisons."],
-  [18, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
+  [20, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
 ];
 
 // ---------- Effets sonores (synthétisés, désactivés par défaut) ----------
@@ -262,6 +264,33 @@ function pageTrophees() {
 }
 
 
+
+// ---------- Partager un résultat (menu de partage du téléphone, sinon copie) ----------
+async function partager(texte) {
+  const url = location.origin + location.pathname;
+  const donnees = { title: "Les Chevaliers d'Or", text: texte, url };
+  try {
+    if (navigator.share) {
+      await navigator.share(donnees);
+      return;
+    }
+    await navigator.clipboard.writeText(`${texte} ${url}`);
+    notifier("✔  Résultat copié : colle-le où tu veux !");
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // partage annulé
+    notifier("Impossible de partager ici, désolé.");
+  }
+}
+
+// Crée un bouton « Partager » prêt à insérer
+function boutonPartage(texte) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn btn--discret btn--partage";
+  b.textContent = "⤴ Partager";
+  b.addEventListener("click", () => partager(texte));
+  return b;
+}
 
 // ---------- Lecture à voix haute (synthèse vocale du navigateur) ----------
 function lireAVoix(texte, bouton) {
@@ -599,7 +628,6 @@ function grilleChevaliers() {
         <p class="carte__signe">Chevalier d'Or ${c.de} ${c.signe}</p>
         <span class="carte__tech">${c.techniques[0]}</span>`;
       carte.dataset.element = c.element;
-      carte.setAttribute("aria-label", `${c.nom}, Chevalier d'Or ${c.de} ${c.signe}, maison ${c.maison} : ouvrir la fiche`);
       carte.addEventListener("click", () => ouvrir(c));
       grille.appendChild(carte);
     }
@@ -662,6 +690,19 @@ function grilleChevaliers() {
     if (e.key === "ArrowLeft") voisin(-1);
     if (e.key === "ArrowRight") voisin(1);
   });
+  // Sur mobile : balayer vers la gauche / la droite pour changer de maison
+  let toucheX = null, toucheY = null;
+  dialog.addEventListener("touchstart", (e) => {
+    toucheX = e.touches[0].clientX;
+    toucheY = e.touches[0].clientY;
+  }, { passive: true });
+  dialog.addEventListener("touchend", (e) => {
+    if (toucheX === null) return;
+    const dx = e.changedTouches[0].clientX - toucheX;
+    const dy = e.changedTouches[0].clientY - toucheY;
+    toucheX = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 50) voisin(dx < 0 ? 1 : -1);
+  }, { passive: true });
   dialog.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
 
   dialog.querySelector(".fermer").addEventListener("click", () => dialog.close());

@@ -79,8 +79,8 @@ function sanctuaire() {
       transform: `translate(${x} ${y})`,
       tabindex: 0,
       role: "button",
-      "aria-label": `Maison ${c.maison}, temple ${c.de} ${c.signe}, gardé par ${c.nom}`,
     }, svg);
+    el("title", {}, g).textContent = `Maison ${c.maison} : temple ${c.de} ${c.signe}, gardé par ${c.nom}`;
     el("circle", { class: "temple__halo", r: 52 }, g);
     dessinerTemple(g);
     const cote = x < 400 ? -1 : 1; // étiquette du côté extérieur
@@ -95,7 +95,7 @@ function sanctuaire() {
   });
 
   // Palais du Grand Pope
-  const gp = el("g", { class: "temple temple--palais", transform: `translate(${palais[0]} ${palais[1]})`, tabindex: 0, role: "button", "aria-label": "Palais du Grand Pope" }, svg);
+  const gp = el("g", { class: "temple temple--palais", transform: `translate(${palais[0]} ${palais[1]})`, tabindex: 0, role: "button" }, svg);
   el("circle", { class: "temple__halo", r: 80 }, gp);
   dessinerTemple(gp, true);
   const tp = el("text", { class: "temple__nom", x: 0, y: -62, "text-anchor": "middle" }, gp);

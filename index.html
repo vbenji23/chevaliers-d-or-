@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070b1c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Les Chevaliers d'Or">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <canvas id="etoiles" aria-hidden="true"></canvas>
@@ -59,12 +59,12 @@
     <div class="grille" id="grille"></div>
   </main>
 
-  <section class="section section--serree">
+  <section class="section section--serree" aria-label="Question du jour">
     <div class="panneau" id="question-jour"></div>
   </section>
 
-  <section class="section" id="activites">
-    <h2>Que veux-tu faire ?</h2>
+  <section class="section" id="activites" aria-labelledby="titre-activites">
+    <h2 id="titre-activites">Que veux-tu faire ?</h2>
     <p class="section__intro">Explore le Sanctuaire, teste tes connaissances ou découvre quel chevalier sommeille en toi.</p>
     <div class="activites">
       <a class="activite" href="chronologie.html"><span class="activite__icone" aria-hidden="true">⌛</span><h3>Les Douze Maisons</h3><p>Revis la bataille du Sanctuaire, temple après temple.</p></a>
@@ -72,7 +72,7 @@
       <a class="activite" href="memoire.html"><span class="activite__icone" aria-hidden="true">♈︎</span><h3>Le Mémoire</h3><p>Retrouve les paires de signes en trois niveaux de difficulté.</p></a>
       <a class="activite" href="ton-chevalier.html"><span class="activite__icone" aria-hidden="true">☉</span><h3>Ton Chevalier</h3><p>Ta date de naissance ou un test de personnalité choisit ton gardien.</p></a>
       <a class="activite" href="duel.html"><span class="activite__icone" aria-hidden="true">⚔</span><h3>Le Duel</h3><p>Oppose deux Chevaliers d'Or et compare leurs cosmos.</p></a>
-      <a class="activite" href="trophees.html"><span class="activite__icone" aria-hidden="true">♛</span><h3>Les Trophées</h3><p>Dix-huit trophées à débloquer en explorant tout le Sanctuaire.</p></a>
+      <a class="activite" href="trophees.html"><span class="activite__icone" aria-hidden="true">♛</span><h3>Les Trophées</h3><p>Vingt trophées à débloquer en explorant tout le Sanctuaire.</p></a>
       <a class="activite activite--vedette" href="aventure.html"><span class="activite__icone" aria-hidden="true">⌛</span><h3>L'Aventure</h3><p>Traverse toi-même les douze maisons avant que l'horloge ne s'éteigne.</p></a>
       <a class="activite" href="bronzes.html"><span class="activite__icone" aria-hidden="true">✧</span><h3>Bronze &amp; Argent</h3><p>Seiya, ses compagnons et les Chevaliers d'Argent.</p></a>
       <a class="activite" href="sanctuaire.html"><span class="activite__icone" aria-hidden="true">▲</span><h3>La Carte</h3><p>Gravis la montagne du Sanctuaire, temple après temple.</p></a>
@@ -110,7 +110,7 @@
         </span>
         <button class="filtre detail__suiv" type="button" aria-label="Maison suivante">Suivant →</button>
       </div>
-      <p class="detail__note">Astuce : flèches ← → du clavier pour changer de maison, Ctrl + K pour chercher. Statistiques de fan, purement indicatives.</p>
+      <p class="detail__note">Astuce : flèches ← → du clavier (ou balayage sur mobile) pour changer de maison, Ctrl + K pour chercher. Statistiques de fan, purement indicatives.</p>
     </div>
   </dialog>
 
@@ -118,8 +118,8 @@
     Site de fan non officiel. <em>Les Chevaliers du Zodiaque</em> (Saint Seiya) © Masami Kurumada / Toei Animation.
   </footer>
 
-  <script src="js/data.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
-  <script src="js/activites.js?v=8"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
+  <script src="js/activites.js?v=9"></script>
 </body>
 </html>

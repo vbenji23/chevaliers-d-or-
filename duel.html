@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#070b1c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Les Chevaliers d'Or">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <canvas id="etoiles" aria-hidden="true"></canvas>
@@ -37,7 +37,7 @@
     <div>
       <p class="hero__sur-titre">Choc des cosmos</p>
       <h1>Le Duel</h1>
-      <p class="hero__texte">Choisis deux Chevaliers d'Or, compare leurs forces et lance le combat en trois manches. Attention : quand deux gardiens d'or sont de force égale, l'affrontement peut durer mille jours…</p>
+      <p class="hero__texte">Choisis deux Chevaliers d'Or, compare leurs forces et lance le combat en trois manches, ou organise un tournoi entre huit gardiens. Attention : quand deux gardiens d'or sont de force égale, l'affrontement peut durer mille jours…</p>
     </div>
   </header>
 
@@ -65,15 +65,28 @@
       <ol class="duel__journal" id="duel-journal" aria-live="polite"></ol>
       <div id="duel-verdict" aria-live="polite"></div>
     </div>
+
+    <div class="panneau panneau--large tournoi" id="tournoi">
+      <p class="hero__sur-titre">Huit gardiens, un seul vainqueur</p>
+      <h2>Le Tournoi des Ors</h2>
+      <p class="section__intro">Huit Chevaliers d'Or sont tirés au sort. Fais ton pronostic, puis lance le tournoi : quarts, demies, finale.</p>
+      <div class="tournoi__pronostic" role="radiogroup" aria-label="Ton pronostic pour le champion"></div>
+      <div class="tournoi__actions">
+        <button class="btn" id="tournoi-lancer" type="button" disabled>Choisis ton favori</button>
+        <button class="btn btn--discret" id="tournoi-tirage" type="button">↻ Nouveau tirage</button>
+      </div>
+      <div class="tournoi__tableau" id="tournoi-tableau" aria-live="polite"></div>
+      <div id="tournoi-resultat" aria-live="polite"></div>
+    </div>
   </main>
 
   <footer>
     Site de fan non officiel. <em>Les Chevaliers du Zodiaque</em> (Saint Seiya) © Masami Kurumada / Toei Animation.
   </footer>
 
-  <script src="js/data.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
-  <script src="js/activites.js?v=8"></script>
-  <script src="js/duel.js?v=8"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
+  <script src="js/activites.js?v=9"></script>
+  <script src="js/duel.js?v=9"></script>
 </body>
 </html>
