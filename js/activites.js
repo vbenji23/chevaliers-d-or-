@@ -116,12 +116,14 @@ function quiz() {
   const DUREE = 15; // secondes par question en mode contre la montre
   let questions, index, score, chrono, erreurs, minuteur, restant;
   let joueurs = null; // mode à deux : [{ nom, score }, { nom, score }]
+  let survie = false;  // mode survie : jusqu'à la première erreur
 
   // Écran d'accueil : choix du mode
   function accueil() {
     clearInterval(minuteur);
     const record = stock.lire("quiz-record") || 0;
     const recordChrono = stock.lire("quiz-record-chrono") || 0;
+    const recordSurvie = stock.lire("quiz-record-survie") || 0;
     zone.innerHTML = `
       <h3 class="quiz__question">Choisis ton épreuve</h3>
       <div class="quiz__modes">
@@ -135,6 +137,11 @@ function quiz() {
           <b>Contre la montre</b>
           <small>${DUREE} secondes par question. Record : ${recordChrono} / ${NB}</small>
         </button>
+        <button class="mode" type="button" data-mode="survie">
+          <span class="mode__icone" aria-hidden="true">♥</span>
+          <b>Survie</b>
+          <small>Une seule vie : jusqu'à la première erreur. Record : ${recordSurvie}</small>
+        </button>
         <button class="mode" type="button" data-mode="duo">
           <span class="mode__icone" aria-hidden="true">⚔</span>
           <b>À deux</b>
@@ -142,7 +149,11 @@ function quiz() {
         </button>
       </div>`;
     zone.querySelectorAll(".mode").forEach((b) =>
-      b.addEventListener("click", () => (b.dataset.mode === "duo" ? choisirNoms() : demarrer(b.dataset.mode === "chrono")))
+      b.addEventListener("click", () => {
+        if (b.dataset.mode === "duo") choisirNoms();
+        else if (b.dataset.mode === "survie") demarrer(false, null, true);
+        else demarrer(b.dataset.mode === "chrono");
+      })
     );
   }
 
@@ -166,10 +177,12 @@ function quiz() {
     });
   }
 
-  function demarrer(modeChrono, noms = null) {
+  function demarrer(modeChrono, noms = null, modeSurvie = false) {
     chrono = modeChrono;
+    survie = modeSurvie;
     joueurs = noms ? noms.map((nom) => ({ nom, score: 0 })) : null;
-    questions = melanger(genererQuestions()).slice(0, NB);
+    // En survie, toutes les questions sont disponibles (une seule vie)
+    questions = survie ? melanger(genererQuestions()) : melanger(genererQuestions()).slice(0, NB);
     index = 0;
     score = 0;
     erreurs = [];
@@ -179,9 +192,9 @@ function quiz() {
   function afficherQuestion() {
     const q = questions[index];
     zone.innerHTML = `
-      <div class="quiz__progression"><span style="width:${(index / NB) * 100}%"></span></div>
+      ${survie ? `<p class="quiz__vie" aria-hidden="true">♥</p>` : `<div class="quiz__progression"><span style="width:${(index / NB) * 100}%"></span></div>`}
       ${joueurs ? `<div class="quiz__joueurs">${joueurs.map((j, n) => `<span class="quiz__joueur${n === index % 2 ? " quiz__joueur--actif" : ""}">${echapper(j.nom)} : ${j.score}</span>`).join("")}</div>` : ""}
-      <p class="quiz__compteur">Question ${index + 1} / ${NB}${joueurs ? ` · À toi, ${echapper(joueurs[index % 2].nom)} !` : ` · Score : ${score}`}${chrono ? ` · <span class="quiz__temps">${DUREE}s</span>` : ""}</p>
+      <p class="quiz__compteur">Question ${index + 1}${survie ? ` · Série : ${score}` : ` / ${NB}`}${survie ? "" : joueurs ? ` · À toi, ${echapper(joueurs[index % 2].nom)} !` : ` · Score : ${score}`}${chrono ? ` · <span class="quiz__temps">${DUREE}s</span>` : ""}</p>
       ${chrono ? `<div class="quiz__minuteur"><span></span></div>` : ""}
       <h3 class="quiz__question">${q.question}</h3>
       <div class="quiz__choix"></div>
@@ -242,10 +255,11 @@ function quiz() {
 
     const suivant = document.createElement("button");
     suivant.className = "btn";
-    suivant.textContent = index + 1 < NB ? "Question suivante" : "Voir mon résultat";
+    const fini = survie ? !juste || index + 1 >= questions.length : index + 1 >= NB;
+    suivant.textContent = fini ? "Voir mon résultat" : "Question suivante";
     suivant.addEventListener("click", () => {
       index++;
-      index < NB ? afficherQuestion() : resultat();
+      fini ? resultat() : afficherQuestion();
     });
     zone.appendChild(suivant);
     suivant.focus();
@@ -272,7 +286,32 @@ function quiz() {
     zone.querySelector('[data-action="modes"]').addEventListener("click", accueil);
   }
 
+  function resultatSurvie() {
+    const ancien = stock.lire("quiz-record-survie") || 0;
+    stock.ecrire("quiz-record-survie", Math.max(ancien, score));
+    if (score >= 10) trophees.debloquer("survie");
+    son.jouer(score >= 10 ? "victoire" : "clic");
+    const tout = score === questions.length;
+    zone.innerHTML = `
+      <div class="resultat">
+        <p class="hero__sur-titre">Mode survie</p>
+        <h3>${tout ? "Invincible !" : score >= 20 ? "Cosmos infini" : score >= 10 ? "Septième sens atteint" : "Ta vie s'est éteinte"}</h3>
+        <p class="resultat__score">${score}</p>
+        <p>${tout ? "Tu as répondu juste à toutes les questions du site !" : `bonne${score > 1 ? "s" : ""} réponse${score > 1 ? "s" : ""} d'affilée.`}</p>
+        <p class="quiz__compteur">Record : ${Math.max(ancien, score)}${score > ancien ? " · ★ Nouveau record !" : ""}</p>
+        ${erreurs.length ? `<p>La question fatale : <b>${echapper(erreurs[0].question)}</b><br>Réponse : <span class="recap__bon">${echapper(erreurs[0].bonne)}</span></p>` : ""}
+        <div class="resultat__boutons">
+          <button class="btn" type="button" data-action="rejouer">Rejouer</button>
+          <button class="btn btn--discret" type="button" data-action="modes">Changer de mode</button>
+        </div>
+      </div>`;
+    zone.querySelector('[data-action="rejouer"]').addEventListener("click", () => demarrer(false, null, true));
+    zone.querySelector('[data-action="modes"]').addEventListener("click", accueil);
+    zone.querySelector(".resultat__boutons").appendChild(boutonPartage(`J'ai enchaîné ${score} bonnes réponses en mode Survie sur le quiz des Chevaliers d'Or. Tu tiens plus longtemps ?`));
+  }
+
   function resultat() {
+    if (survie) return resultatSurvie();
     if (joueurs) return resultatDuo();
     const cle = chrono ? "quiz-record-chrono" : "quiz-record";
     const ancien = stock.lire(cle) || 0;

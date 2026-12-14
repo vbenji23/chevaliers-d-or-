@@ -204,3 +204,14 @@ const ARGENTS = [
     techniques: ["Stringer Nocturne", "Death Trip Serenade"], liens: ["seiya", "shun"], lienTexte: "Allié de Seiya et Shun aux Enfers",
   },
 ];
+
+// ---------- « Crée ton Chevalier » : constellations disponibles ----------
+// [nom, préposition] : la préposition sert à écrire « Chevalier de Bronze du Loup »
+const CONSTELLATIONS_PERSO = [
+  ["Orion", "d'"], ["Licorne", "de la"], ["Loup", "du"], ["Grande Ourse", "de la"],
+  ["Hydre", "de l'"], ["Dauphin", "du"], ["Renard", "du"], ["Lynx", "du"],
+  ["Grue", "de la"], ["Colombe", "de la"], ["Paon", "du"], ["Flèche", "de la"],
+  ["Cassiopée", "de"], ["Lièvre", "du"], ["Corbeau", "du"], ["Caméléon", "du"],
+];
+const POINTS_PERSO = 32; // total des statistiques (les Ors en ont de 35 à 47)
+const avecPrep = (prep, nom) => (prep.endsWith("'") ? `${prep}${nom}` : `${prep} ${nom}`);

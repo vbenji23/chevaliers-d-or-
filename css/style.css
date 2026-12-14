@@ -1150,3 +1150,84 @@ kbd {
 
 /* Texte réservé aux lecteurs d'écran */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ============================================================
+   Vague 8 : Crée ton Chevalier, calendrier de l'Avent, Survie
+   ============================================================ */
+.creer { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 1.5rem; align-items: start; }
+.creer .panneau { margin: 0; max-width: none; text-align: left; }
+.creer__form h2 { font-size: 1.25rem; text-align: left; margin: 1.6rem 0 0.8rem; }
+.creer__form h2:first-child { margin-top: 0; }
+.creer__form h2 small { font-family: var(--sans); font-size: 0.85rem; color: #f5a03c; font-weight: 400; }
+.creer__form h2 small.creer__points--ok { color: #4ade80; }
+.creer__form > label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0.9rem 0 0.35rem; }
+.creer__form input[type="text"], .creer__form input:not([type]), .creer__form select {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--fg);
+  font: inherit;
+  color-scheme: dark;
+}
+.creer__form input:focus-visible, .creer__form select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.creer__elements { border: 0; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.creer__elements legend { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.4rem; padding: 0; }
+.creer__element { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; }
+.creer__element input { accent-color: var(--gold); margin: 0; }
+.creer__element:has(input:checked) { border-color: var(--gold); background: rgba(212, 175, 55, 0.15); color: var(--gold-light); }
+.creer__element:has(input:focus-visible) { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.creer__stats { display: grid; gap: 0.7rem; }
+.creer__stat { display: grid; grid-template-columns: 7rem 1fr 2rem; align-items: center; gap: 0.8rem; }
+.creer__stat label { color: var(--muted); font-size: 0.92rem; }
+.creer__stat input { width: 100%; accent-color: var(--gold); }
+.creer__stat output { font-weight: 700; color: var(--gold-light); text-align: right; }
+.creer__technique { display: flex; gap: 0.5rem; }
+.creer__technique input { flex: 1; }
+.creer__technique .btn { white-space: nowrap; padding: 0.6rem 1rem; }
+.creer__erreur { color: #fca5a5; min-height: 1.4em; margin: 1rem 0 0.4rem; }
+.creer__apercu { position: sticky; top: 5rem; text-align: center !important; border-color: #cd7f32; }
+.creer__symbole { display: block; font-size: 3rem; color: #e8a86a; text-shadow: 0 0 24px rgba(205, 127, 50, 0.6); }
+.creer__apercu h2 { margin: 0.2rem 0 0.3rem; }
+.creer__apercu #apercu-radar { max-width: 230px; margin: 0.6rem auto; }
+.creer__apercu .carte__tech { display: inline-block; }
+.creer__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+.creer__actions[hidden] { display: none; }
+@media (max-width: 860px) {
+  .creer { grid-template-columns: 1fr; }
+  .creer__apercu { position: static; }
+}
+@media (max-width: 480px) { .creer__technique { flex-direction: column; } .creer__stat { grid-template-columns: 6rem 1fr 1.6rem; } }
+
+/* Calendrier de l'Avent */
+.avent { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8rem; max-width: 900px; margin: 0 auto; }
+.avent__case {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(150deg, rgba(212, 175, 55, 0.16), rgba(255, 255, 255, 0.03));
+  color: var(--gold-light);
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.avent__case:hover:not(:disabled), .avent__case:focus-visible { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25); outline: none; }
+.avent__case--ouverte { background: rgba(212, 175, 55, 0.08); color: var(--muted); }
+.avent__case--ouverte::after { content: "✓"; position: absolute; top: 0.35rem; right: 0.5rem; font-size: 0.8rem; color: #4ade80; font-family: var(--sans); }
+.avent__case--aujourdhui { border-color: var(--gold); box-shadow: 0 0 24px rgba(212, 175, 55, 0.45); animation: flamme 1.6s ease-in-out infinite alternate; }
+.avent__case--fermee { opacity: 0.45; cursor: not-allowed; }
+.avent__case--secoue { animation: secoue 0.4s; }
+.avent__case--24 { color: #fff3b0; text-shadow: 0 0 14px rgba(245, 217, 122, 0.8); }
+@keyframes secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.avent__info { text-align: center; color: var(--muted); margin: 0 0 1.5rem; }
+.avent__contenu .quiz__choix { margin-top: 1rem; }
+@media (max-width: 640px) { .avent { grid-template-columns: repeat(4, 1fr); } }
+.avent__fait { color: #86efac; }
+.quiz__vie { margin: 0; color: #f87171; font-size: 1.3rem; text-shadow: 0 0 12px rgba(248, 113, 113, 0.6); }
+.quiz__modes { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }

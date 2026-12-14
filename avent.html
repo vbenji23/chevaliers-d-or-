@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendrier de l'Avent — Chevaliers d'Or</title>
+  <meta name="description" content="Le calendrier de l'Avent du Sanctuaire : une anecdote, une question ou un défi chaque jour de décembre.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#070b1c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Chevaliers d'Or">
+  <link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body>
+  <canvas id="etoiles" aria-hidden="true"></canvas>
+
+  <nav class="nav">
+    <a class="nav__logo" href="index.html">SANCTUAIRE</a>
+    <div class="nav__liens">
+      <a href="index.html">Les Chevaliers</a>
+      <a href="bronzes.html">Bronze &amp; Argent</a>
+      <a href="chronologie.html">Les Douze Maisons</a>
+      <a href="sanctuaire.html">Carte</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="memoire.html">Mémoire</a>
+      <a href="duel.html">Duel</a>
+      <a href="ton-chevalier.html">Ton Chevalier</a>
+      <a href="trophees.html">Trophées</a>
+    </div>
+  </nav>
+
+  <header class="hero hero--court">
+    <div>
+      <p class="hero__sur-titre">Décembre au Sanctuaire</p>
+      <h1>Le Calendrier de l'Avent</h1>
+      <p class="hero__texte">Vingt-quatre portes, comme deux fois les douze maisons. Chaque jour : une anecdote, une question ou un défi à relever sur le site.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <p class="avent__info" id="avent-info"></p>
+    <h2 class="sr-only">Les 24 cases</h2>
+    <div class="avent" id="avent"></div>
+  </main>
+
+  <dialog id="avent-fenetre" aria-labelledby="avent-titre">
+    <button class="fermer" type="button" aria-label="Fermer">×</button>
+    <div class="detail avent__contenu">
+      <p class="hero__sur-titre" id="avent-jour"></p>
+      <h3 id="avent-titre"></h3>
+      <div id="avent-corps"></div>
+    </div>
+  </dialog>
+
+  <footer>
+    Site de fan non officiel. <em>Les Chevaliers du Zodiaque</em> (Saint Seiya) © Masami Kurumada / Toei Animation.
+  </footer>
+
+  <script src="js/data.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
+  <script src="js/activites.js?v=10"></script>
+  <script src="js/avent.js?v=10"></script>
+</body>
+</html>

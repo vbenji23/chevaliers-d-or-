@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crée ton Chevalier — Chevaliers d'Or</title>
+  <meta name="description" content="Invente ton propre chevalier : nom, constellation, élément, statistiques et technique secrète, puis défie les Chevaliers d'Or.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#070b1c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Chevaliers d'Or">
+  <link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body>
+  <canvas id="etoiles" aria-hidden="true"></canvas>
+
+  <nav class="nav">
+    <a class="nav__logo" href="index.html">SANCTUAIRE</a>
+    <div class="nav__liens">
+      <a href="index.html">Les Chevaliers</a>
+      <a href="bronzes.html">Bronze &amp; Argent</a>
+      <a href="chronologie.html">Les Douze Maisons</a>
+      <a href="sanctuaire.html">Carte</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="memoire.html">Mémoire</a>
+      <a href="duel.html">Duel</a>
+      <a href="ton-chevalier.html">Ton Chevalier</a>
+      <a href="trophees.html">Trophées</a>
+    </div>
+  </nav>
+
+  <header class="hero hero--court">
+    <div>
+      <p class="hero__sur-titre">Ton armure t'attend</p>
+      <h1>Crée ton Chevalier</h1>
+      <p class="hero__texte">Choisis ta constellation, répartis ton cosmos et invente ta technique secrète. Ensuite, ose défier un Chevalier d'Or en duel…</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="creer">
+      <form class="panneau creer__form" id="form-perso" novalidate>
+        <h2>Ton identité</h2>
+        <label for="perso-nom">Nom du chevalier</label>
+        <input id="perso-nom" name="nom" maxlength="18" required autocomplete="off" placeholder="Ex. : Ezio">
+
+        <label for="perso-constellation">Constellation</label>
+        <select id="perso-constellation" name="constellation"></select>
+
+        <fieldset class="creer__elements">
+          <legend>Élément</legend>
+        </fieldset>
+
+        <h2>Ton cosmos <small id="perso-points" aria-live="polite"></small></h2>
+        <div class="creer__stats" id="perso-stats"></div>
+
+        <h2>Ta technique secrète</h2>
+        <div class="creer__technique">
+          <label for="perso-technique" class="sr-only">Nom de la technique</label>
+          <input id="perso-technique" name="nom-technique" maxlength="40" required autocomplete="off">
+          <button class="btn btn--discret" type="button" id="perso-generer" aria-label="Générer un nom de technique au hasard">🎲 Au hasard</button>
+        </div>
+
+        <p class="creer__erreur" id="perso-erreur" role="alert"></p>
+        <button class="btn" type="submit">✦ Revêtir mon armure</button>
+      </form>
+
+      <aside class="panneau creer__apercu" aria-live="polite">
+        <p class="hero__sur-titre" id="apercu-rang">Chevalier de Bronze</p>
+        <span class="creer__symbole" aria-hidden="true">✦</span>
+        <h2 id="apercu-nom">Ton chevalier</h2>
+        <p class="detail__alias" id="apercu-alias"></p>
+        <div id="apercu-radar"></div>
+        <p class="carte__tech" id="apercu-technique"></p>
+        <p class="detail__note" id="apercu-comparaison"></p>
+        <div class="creer__actions" id="apercu-actions" hidden>
+          <a class="btn" id="apercu-duel" href="duel.html#perso">⚔ Défier un Chevalier d'Or</a>
+          <button class="btn btn--discret" type="button" id="apercu-carte">▣ Carte PNG</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    Site de fan non officiel. <em>Les Chevaliers du Zodiaque</em> (Saint Seiya) © Masami Kurumada / Toei Animation.
+  </footer>
+
+  <script src="js/data.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
+  <script src="js/activites.js?v=10"></script>
+  <script src="js/creer.js?v=10"></script>
+</body>
+</html>

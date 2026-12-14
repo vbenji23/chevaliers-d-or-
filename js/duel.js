@@ -18,22 +18,26 @@ function duel() {
   const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let minuteurs = [];
 
+  // Ton chevalier créé sur « Crée ton Chevalier » rejoint la liste
+  const perso = lirePerso();
+  const COMBATTANTS = perso ? [perso, ...CHEVALIERS] : CHEVALIERS;
   for (const sel of [selA, selB]) {
-    for (const c of CHEVALIERS) {
+    for (const c of COMBATTANTS) {
       const o = document.createElement("option");
       o.value = c.id;
-      o.textContent = `${symboleTexte(c.symbole)} ${c.nom} — ${c.signe}`;
+      o.textContent = c.perso ? `★ ${c.nom} (ton chevalier) — ${c.signe}` : `${symboleTexte(c.symbole)} ${c.nom} — ${c.signe}`;
       sel.appendChild(o);
     }
   }
 
   // Présélection depuis l'adresse : duel.html#camus ou duel.html#camus-milo
   const [cleA, cleB] = location.hash.slice(1).split("-");
-  const ca = trouverChevalier(cleA), cb = trouverChevalier(cleB);
+  const trouver = (cle) => (perso && cle === "perso" ? perso : trouverChevalier(cle));
+  const ca = trouver(cleA), cb = trouver(cleB);
   selA.value = ca ? ca.id : "belier";
   selB.value = cb ? cb.id : (selA.value === "vierge" ? "lion" : "vierge");
 
-  const choisi = (sel) => CHEVALIERS.find((c) => c.id === sel.value);
+  const choisi = (sel) => COMBATTANTS.find((c) => c.id === sel.value);
 
   function effacerCombat() {
     minuteurs.forEach(clearTimeout);
@@ -127,7 +131,10 @@ function duel() {
       } else {
         const g = va > vb ? a : b;
         titre = `${g.nom} l'emporte`;
-        phrase = `${Math.max(va, vb)} manche${Math.max(va, vb) > 1 ? "s" : ""} à ${Math.min(va, vb)}. Le cosmos du gardien de la Maison ${g.de} ${g.signe} a brûlé plus fort.`;
+        phrase = `${Math.max(va, vb)} manche${Math.max(va, vb) > 1 ? "s" : ""} à ${Math.min(va, vb)}. ${g.perso
+          ? `Le cosmos de ${g.nom}, ${g.alias.toLowerCase()}, a brûlé plus fort qu'une armure d'or !`
+          : `Le cosmos du gardien de la Maison ${g.de} ${g.signe} a brûlé plus fort.`}`;
+        if (g.perso) trophees.debloquer("disciple");
       }
       verdict.innerHTML = `
         <div class="resultat">

@@ -72,15 +72,19 @@ const TROPHEES = [
   { id: "seul-contre-tous", icone: "⚡", titre: "Seul contre tous", texte: "Gagner l'aventure sans laisser un compagnon combattre à ta place." },
   { id: "prophete", icone: "◎", titre: "Le Prophète", texte: "Deviner le vainqueur du Tournoi des Ors." },
   { id: "duo", icone: "⚭", titre: "Frères d'armes", texte: "Terminer un quiz à deux joueurs." },
+  { id: "createur", icone: "✦", titre: "Nouvelle armure", texte: "Créer ton propre chevalier." },
+  { id: "disciple", icone: "⚑", titre: "Le disciple dépasse le maître", texte: "Battre un Chevalier d'Or en duel avec ton chevalier." },
+  { id: "survie", icone: "♥", titre: "Increvable", texte: "Enchaîner 10 bonnes réponses en mode Survie." },
+  { id: "avent", icone: "❄", titre: "Esprit de décembre", texte: "Ouvrir 5 cases du calendrier de l'Avent." },
 ];
 
 // Rang du joueur selon le nombre de trophées
 const RANGS = [
   [0, "Apprenti", "Ton entraînement ne fait que commencer."],
-  [4, "Chevalier de Bronze", "Tu as gagné ta première armure."],
-  [8, "Chevalier d'Argent", "Le Sanctuaire commence à te craindre."],
-  [13, "Chevalier d'Or", "Tu gardes l'une des douze maisons."],
-  [20, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
+  [5, "Chevalier de Bronze", "Tu as gagné ta première armure."],
+  [11, "Chevalier d'Argent", "Le Sanctuaire commence à te craindre."],
+  [17, "Chevalier d'Or", "Tu gardes l'une des douze maisons."],
+  [24, "Grand Pope", "Tout le Sanctuaire s'incline devant toi."],
 ];
 
 // ---------- Effets sonores (synthétisés, désactivés par défaut) ----------
@@ -213,6 +217,8 @@ function afficherProfil(nb) {
   const lignes = [
     ["Quiz classique", lire("quiz-record") === null ? "—" : `${lire("quiz-record")} / 10`],
     ["Quiz contre la montre", lire("quiz-record-chrono") === null ? "—" : `${lire("quiz-record-chrono")} / 10`],
+    ["Quiz survie (meilleure série)", lire("quiz-record-survie") === null ? "—" : String(lire("quiz-record-survie"))],
+    ["Ton chevalier", lirePerso() ? `${lirePerso().nom} (${lirePerso().signe})` : "pas encore créé"],
     ["Mémoire Bronze / Argent / Or", `${memo(4)} · ${memo(6)} · ${memo(12)}`],
     ["Mémoire Techniques (Argent / Or)", `${memo(6, true)} · ${memo(12, true)}`],
     ["Fiches des Ors consultées", `${trophees.fichesVues()} / 12`],
@@ -255,7 +261,7 @@ function pageTrophees() {
     if (!confirm("Effacer tous tes trophées et records ?")) return;
     try {
       for (const cle of Object.keys(localStorage)) {
-        if (/^(trophees|fiches-vues|quiz-record|memoire-record-|bronzes-lus|question-jour|aventure-record)/.test(cle)) localStorage.removeItem(cle);
+        if (/^(trophees|fiches-vues|quiz-record|memoire-record-|bronzes-lus|question-jour|aventure-record|avent-|chevalier-perso|quiz-joueurs)/.test(cle)) localStorage.removeItem(cle);
       }
     } catch { /* ignoré */ }
     afficher();
@@ -317,6 +323,22 @@ function lireAVoix(texte, bouton) {
 }
 const voixDisponible = () => "speechSynthesis" in window;
 
+// ---------- Chevalier personnalisé (« Crée ton Chevalier ») ----------
+function lirePerso() {
+  let p;
+  try { p = JSON.parse(localStorage.getItem("chevalier-perso")); } catch { return null; }
+  if (!p || !p.nom || !p.stats) return null;
+  const [constellation, prep] = CONSTELLATIONS_PERSO.find(([n]) => n === p.constellation) || CONSTELLATIONS_PERSO[0];
+  return {
+    id: "perso", slug: "perso", perso: true,
+    nom: p.nom, symbole: "✦", element: p.element,
+    signe: constellation, de: prep,
+    alias: `Chevalier de Bronze ${avecPrep(prep, constellation)}`,
+    techniques: [p.technique || "Poing du Cosmos"],
+    stats: p.stats,
+  };
+}
+
 // ---------- Recherche rapide (Ctrl + K ou « / ») ----------
 const sansAccents = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -325,6 +347,9 @@ function indexRecherche() {
     ["Les Chevaliers d'Or", "Page", "index.html"],
     ["Les Chevaliers de Bronze et d'Argent", "Page", "bronzes.html"],
     ["Aventure : traverse les douze maisons", "Jeu", "aventure.html"],
+    ["Crée ton Chevalier", "Jeu", "creer.html"],
+    ["Calendrier de l'Avent", "Page", "avent.html"],
+    ["Tournoi des Ors", "Jeu", "duel.html#tournoi"],
     ["Les Douze Maisons (chronologie)", "Page", "chronologie.html"],
     ["Carte du Sanctuaire", "Page", "sanctuaire.html"],
     ["Quiz", "Jeu", "quiz.html"],
@@ -475,7 +500,7 @@ function telechargerCarte(c) {
   g.textAlign = "center";
   g.fillStyle = "#d4af37";
   g.font = `600 18px ${serif}`;
-  g.fillText(`MAISON ${c.maison} / 12 · ${c.element.toUpperCase()}`, L / 2, 84);
+  g.fillText(c.perso ? `CHEVALIER DE BRONZE · ${c.element.toUpperCase()}` : `MAISON ${c.maison} / 12 · ${c.element.toUpperCase()}`, L / 2, 84);
   // Symbole
   g.shadowColor = "rgba(245,217,122,0.8)"; g.shadowBlur = 30;
   g.fillStyle = or;
@@ -488,7 +513,7 @@ function telechargerCarte(c) {
   g.fillText(c.nom, L / 2, 350);
   g.fillStyle = "#9aa3b8";
   g.font = "italic 22px Georgia";
-  g.fillText(`${c.alias} — Maison ${c.de} ${c.signe}`, L / 2, 390);
+  g.fillText(c.perso ? `Constellation ${avecPrep(c.de, c.signe)}` : `${c.alias} — Maison ${c.de} ${c.signe}`, L / 2, 390);
 
   // Statistiques
   STATS.forEach(([k, label], i) => {
@@ -510,7 +535,7 @@ function telechargerCarte(c) {
   g.fillText(`« ${c.techniques[0]} »`, L / 2, 710);
   g.fillStyle = "#6b7488";
   g.font = "14px system-ui, sans-serif";
-  g.fillText("Les Chevaliers d'Or · site de fan non officiel · stats de fan", L / 2, 780);
+  g.fillText(c.perso ? "Chevalier créé sur Les Chevaliers d'Or · site de fan non officiel" : "Les Chevaliers d'Or · site de fan non officiel · stats de fan", L / 2, 780);
 
   cv.toBlob((blob) => {
     const a = document.createElement("a");
@@ -520,7 +545,7 @@ function telechargerCarte(c) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    trophees.debloquer("carte");
+    if (!c.perso) trophees.debloquer("carte");
   }, "image/png");
 }
 
